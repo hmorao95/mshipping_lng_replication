@@ -1,0 +1,44 @@
+REQUIREMENTS — mshipping_lng_replication
+Paper: "The effects of shipping disruptions on LNG prices" (Hugo Morão, ISEG)
+
+This is the human-readable manifest. check_requirements.m verifies these at
+startup and reports [OK]/[X]. The machine-checkable lockfile is
+mlock.lock.json (regenerate with generate_lock.m, verify with
+mlock.audit); mlock is the source of truth for the required product set.
+
+-----------------------------------------------------------------------
+Core
+-----------------------------------------------------------------------
+MATLAB                 R2024a or later (developed/tested on R2024)
+
+-----------------------------------------------------------------------
+Third-party toolboxes  (under toolboxes/, added to path by driver)
+-----------------------------------------------------------------------
+BEAR toolbox           5.2.2   toolboxes/BEAR-toolbox   NOT BUNDLED
+                       Its licence bars redistribution; install release
+                       tag v5.2.2 (commit 29551e6) as in toolboxes/README.md.
+                       Upstream: https://github.com/european-central-bank/BEAR-toolbox
+
+export_fig             3.x     toolboxes/export_fig
+                       Upstream: https://github.com/ojwoodford/export_fig
+                       (used only to write figures/fig*.png at -r300)
+
+mlock                  0.6.0   mlock-0.6.0
+                       Lockfile tool (+mlock package); MIT.
+                       Upstream: https://github.com/hmorao95/mlock
+
+-----------------------------------------------------------------------
+MATLAB products required (from mlock.lock.json; verified by mlock.check)
+-----------------------------------------------------------------------
+Econometrics Toolbox
+Global Optimization Toolbox
+Optimization Toolbox
+Parallel Computing Toolbox
+Statistics and Machine Learning Toolbox
+
+-----------------------------------------------------------------------
+Notes
+-----------------------------------------------------------------------
+- export_fig can optionally shell out to Ghostscript for PDF/EPS output;
+  PNG export (used here) does not require it.
+- No internet access is required. Do not let export_fig auto-update.

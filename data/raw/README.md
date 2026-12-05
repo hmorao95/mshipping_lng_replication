@@ -1,0 +1,61 @@
+# Raw price data
+
+The price and index series in `data/data_ngas.xlsx` are stored transformed, as
+100 × log, with real prices first divided by US CPI/100. This folder holds the
+raw series behind them, the scripts that download them, and a check that
+rebuilds the stored series from them.
+
+| Stored series | Raw series | Source | Transformation |
+|---|---|---|---|
+| `lng_price` | Liquefied natural gas, Japan, $/mmbtu | World Bank Pink Sheet | 100 × log(price / (CPI/100)) + 690.77 |
+| `poil` | U.S. crude oil imported acquisition cost by refiners, $/bbl (R1300____3) | US EIA | 100 × log(price / (CPI/100)) |
+| `uscpi` | CPI, all urban consumers, SA, 1982–84 = 100 (CPIAUCSL) | FRED | 100 × log(index) |
+| `usipi` | Industrial production, SA, 2017 = 100 (INDPRO) | FRED | 100 × log(index) |
+| `epu` | Economic Policy Uncertainty Index for the United States (USEPUINDXM) | FRED (Baker, Bloom and Davis) | 100 × log(index) |
+
+The constant (100 × log of 1,000) comes from the units the workbook uses. It
+is absorbed by the VAR constant and does not affect any result. The VAR uses
+`lng_price`, `poil`, `uscpi` and `usipi`; `epu` enters only the EPU robustness
+model (`rob4`).
+
+**Files**
+
+- `pinksheet_monthly.csv`: Pink Sheet nominal LNG price (Japan), from `fetch_pinksheet.py`
+  (uses the [worldbank-commodities](https://github.com/hmorao95/worldbank-commodities-api) wrapper, no key).
+- `eia_oil_monthly.csv`: EIA imported refiners' acquisition cost, from `fetch_eia_oil.py` (uses the [eia-api](https://github.com/hmorao95/eia-api)
+  wrapper, needs a free `EIA_API_KEY`).
+- `fred_monthly.csv` (**not shipped**; run `fetch_fred.py` to create it): CPI,
+  industrial production, through the FRED API (uses
+  the [fred-api](https://github.com/hmorao95/fred-api) wrapper, needs a free
+  `FRED_API_KEY`).
+- `epu_monthly.csv` (**not shipped**; run `fetch_epu.py`): the US Economic
+  Policy Uncertainty index, through the same API. It enters only the EPU
+  robustness model (`rob4`).
+- `check_raw.py`: rebuilds each stored series and reports the largest deviation.
+
+The two FRED files are not shipped because the FRED API terms bar storing or
+archiving content retrieved through the API. The series themselves are public
+domain (BLS, Federal Reserve Board) or CC BY 4.0 (EPU), and their
+stored transformations are in the workbook. This product uses the FRED® API but
+is not endorsed or certified by the Federal Reserve Bank of St. Louis.
+
+All files cover January 2008 to December 2024 and record their download date.
+
+**Check** (run from the package root):
+
+```bash
+uv run --project data/raw python data/raw/check_raw.py
+```
+
+On the copies saved here, `uscpi`, `usipi` and `poil` match exactly, and
+`lng_price` matches to within 0.08 log points. The remaining deviation reflects
+rounding and later revisions of the source data.
+
+**Not rebuilt here.** The Baltic Dry Index (`bulk_price`) and global economic
+conditions (`gecon`) cannot be redistributed; see `data/restricted/README.md`. The geopolitical risk index
+(`gprh`; Caldara and Iacoviello), the Global Supply Chain Pressure Index
+(`gscpi`; New York Fed), the uncertainty indices (`epu`, `etu`) and cooling-degree
+days (`cdd`; US EIA) come from their providers' own files; the license table in
+the package README lists their terms.
+
+**Oil price.** `poil` is the real imported refiners' acquisition cost, not WTI.

@@ -1,0 +1,162 @@
+% diag_p26.m -- Round-2 point P2.6: posterior simulation diagnostics.
+% The baseline uses a Minnesota prior, for which BEAR draws the VAR coefficients
+% independently from their Gaussian posterior with the residual covariance held
+% fixed (bear.mgibbs), and then accepts or rejects independent random rotations
+% (bear.irfres). The retained draws are therefore independent, not a Markov
+% chain. This script documents that numerically and reports the Monte Carlo
+% precision of the objects reported in the paper.
+%
+% Reads results/results_ngas_proxy.mat (and, if present, the independent
+% 10,000-draw replication). No re-estimation. Writes tables/table_convergence.tex
+% and figures/fig_convergence.pdf.
+
+projectRoot = fileparts(mfilename('fullpath'));
+if isempty(projectRoot); projectRoot = pwd; end
+R = load(fullfile(projectRoot,'results','results_ngas_proxy.mat'), ...
+         'beta_gibbs','sigma_gibbs','struct_irf_record','IRFperiods','n');
+Hmax = R.IRFperiods; SHOCK = 1;
+names = {'GSCPI','Bulk','Oil','LNG','GECON','USCPI','USIPI'};
+
+getdraws = @(S,v,h) pick(S.struct_irf_record{v,SHOCK}, Hmax, h);
+N = numel(getdraws(R,4,36));
+fprintf('retained draws N = %d\n', N);
+
+%% (a) reduced form: covariance fixed, coefficient draws serially uncorrelated
+sg = R.sigma_gibbs; if ndims(sg)==3; sg = reshape(sg,[],size(sg,3)); end
+fprintf('\n(a) max std of Sigma across draws = %.3g  (0 => covariance fixed, no chain)\n', max(std(sg,0,2)));
+B = R.beta_gibbs; r1 = zeros(size(B,1),1);
+for j = 1:size(B,1); r1(j) = acf(B(j,:)',1); end
+fprintf('    VAR coefficients (%d): mean lag-1 autocorr = %+.4f, share |rho1| > 1.96/sqrt(N) = %.1f%% (5%% expected under independence)\n', ...
+        numel(r1), mean(r1), 100*mean(abs(r1) > 1.96/sqrt(N)));
+
+%% (b) reported objects
+obj = {4,1,'LNG, $h=1$'; 4,12,'LNG, $h=12$'; 4,24,'LNG, $h=24$'; 4,36,'LNG, $h=36$'; ...
+       6,36,'US CPI, $h=36$'; 3,1,'Oil, $h=1$'; 5,1,'Global activity, $h=1$'; 2,1,'Bulk shipping, $h=1$'};
+g1 = getdraws(R,1,1); nrm = median(g1);
+rng(7); nb = 2000;
+fprintf('\n(b) %-24s %8s %8s %8s %7s %7s %8s %8s %8s\n','object','median','rho1','max|rho|','ESS','Rhat','Geweke z','MCSE med','band wid');
+rows = cell(size(obj,1),1);
+for i = 1:size(obj,1)
+    x = getdraws(R,obj{i,1},obj{i,2}) / nrm;          % normalised as in the paper
+    rho = arrayfun(@(k) acf(x,k), 1:20);
+    ess = N / (1 + 2*sum(geyer(rho)));  ess = min(ess, N);
+    rhat = splitrhat(x,4);
+    gz = geweke(x);
+    bm = zeros(nb,1);
+    for b = 1:nb; bm(b) = median(x(randi(N,N,1))); end
+    q = qtl(x,[0.16 0.5 0.84]);
+    rows{i} = struct('lab',obj{i,3},'med',q(2),'lo',q(1),'hi',q(3),'rho1',rho(1), ...
+                     'ess',ess,'rhat',rhat,'gz',gz,'mcse',std(bm));
+    fprintf('    %-24s %8.3f %+8.3f %8.3f %7.0f %7.3f %+8.2f %8.3f %8.3f\n', strrep(obj{i,3},'$',''), ...
+            q(2), rho(1), max(abs(rho(1:10))), ess, rhat, gz, std(bm), q(3)-q(1));
+end
+
+%% (c) stability of the headline number as draws accumulate
+lng = getdraws(R,4,36); cpi = getdraws(R,6,36);
+fprintf('\n(c) LNG h=36 (median LNG / median GSCPI h=1) using the first M draws:\n');
+for M = [250 500 1000 2000 N]
+    fprintf('    M=%5d : LNG %.2f   US CPI %.3f\n', M, median(lng(1:M))/median(g1(1:M)), median(cpi(1:M))/median(g1(1:M)));
+end
+bs = zeros(nb,2);
+for b = 1:nb; ix = randi(N,N,1); bs(b,:) = [median(lng(ix)) median(cpi(ix))]/median(g1(ix)); end
+fprintf('    bootstrap MCSE of the reported statistic: LNG h=36 = %.3f, US CPI h=36 = %.4f\n', std(bs(:,1)), std(bs(:,2)));
+
+%% (d) independent replication (10,000 draws, different seed), if available
+f10 = fullfile(projectRoot,'results','dev_not_used_in_paper','results_ngas_proxy10k.mat');
+have10 = isfile(f10); rep = [];
+if have10
+    R10 = load(f10,'struct_irf_record','IRFperiods','fevd_estimates');
+    R0f = load(fullfile(projectRoot,'results','results_ngas_proxy.mat'),'fevd_estimates');
+    g10 = getdraws(R10,1,1); n10 = median(g10);
+    fprintf('\n(d) independent replication: N = %d draws, seed 20261011\n', numel(g10));
+    fprintf('    %-24s %22s %22s\n','object','baseline (3,000)','replication (10,000)');
+    rep = zeros(size(obj,1),6);
+    for i = 1:size(obj,1)
+        a = qtl(getdraws(R,obj{i,1},obj{i,2})/nrm,[0.16 0.5 0.84]);
+        c = qtl(getdraws(R10,obj{i,1},obj{i,2})/n10,[0.16 0.5 0.84]);
+        rep(i,:) = [a c];
+        fprintf('    %-24s %6.2f [%6.2f,%6.2f] %6.2f [%6.2f,%6.2f]\n', strrep(obj{i,3},'$',''), a(2),a(1),a(3), c(2),c(1),c(3));
+    end
+    fprintf('    FEVD h=36 (median, %%): LNG %.1f vs %.1f ; US CPI %.1f vs %.1f\n', ...
+        100*R0f.fevd_estimates{4,1}(2,36), 100*R10.fevd_estimates{4,1}(2,36), ...
+        100*R0f.fevd_estimates{6,1}(2,36), 100*R10.fevd_estimates{6,1}(2,36));
+else
+    fprintf('\n(d) 10,000-draw replication not found yet (%s)\n', f10);
+end
+
+%% LaTeX table
+fid = fopen(fullfile(projectRoot,'tables','table_convergence.tex'),'w');
+fprintf(fid,'%% Auto-generated by diag_p26.m -- do not edit by hand.\n');
+fprintf(fid,'\\begin{table}[htbp]\n\\centering\n\\caption{Posterior simulation diagnostics}\n\\begin{threeparttable}\n');
+if have10; fprintf(fid,'\\begin{tabular}{lccccccc}\n\\toprule\\midrule\n'); else; fprintf(fid,'\\begin{tabular}{lcccccc}\n\\toprule\\midrule\n'); end
+fprintf(fid,'Response & Median & 68\\%% band & $\\rho_1$ & ESS & $\\hat{R}$ & MCSE');
+if have10; fprintf(fid,' & 10{,}000 draws'); end
+fprintf(fid,' \\\\\n\\midrule\n');
+for i = 1:numel(rows)
+    r = rows{i};
+    fprintf(fid,'%s & %.2f & [%.2f, %.2f] & %.3f & %s & %.3f & %.3f', r.lab, r.med, r.lo, r.hi, r.rho1, ...
+            regexprep(sprintf('%.0f',r.ess),'(\d)(?=(\d{3})+$)','$1{,}'), r.rhat, r.mcse);
+    if have10; fprintf(fid,' & %.2f', rep(i,5)); end
+    fprintf(fid,' \\\\\n');
+end
+fprintf(fid,'\\midrule\\bottomrule\n\\end{tabular}\n\\begin{tablenotes}\n\\footnotesize\n');
+fprintf(fid,['\\item \\textit{Notes}: Diagnostics for the %s retained baseline draws of selected impulse responses to the ' ...
+  'shipping disruption shock, normalized as in Figure~\\ref{fig:irf}. $\\rho_1$ is the first-order autocorrelation of the ' ...
+  'sequence of draws, ESS the effective sample size, $\\hat{R}$ the split potential scale reduction factor computed over ' ...
+  'four consecutive blocks of draws, and MCSE the bootstrap Monte Carlo standard error of the posterior median.'], ...
+  regexprep(sprintf('%d',N),'(\d)(?=(\d{3})+$)','$1{,}'));
+if have10
+    fprintf(fid,' The last column reports the posterior median from an independent replication with 10{,}000 retained draws and a different random seed.');
+end
+fprintf(fid,'\n\\end{tablenotes}\n\\end{threeparttable}\n\\label{tab:convergence}\n\\end{table}\n');
+fclose(fid);
+fprintf('\nWrote tables/table_convergence.tex\n');
+
+%% Figure: trace, running median, autocorrelation (LNG h=36 and US CPI h=36)
+fig = figure('Visible','off','Position',[100 100 1100 620],'Color','w');
+series = {lng/nrm,'LNG price, h = 36'; cpi/nrm,'US CPI, h = 36'};
+for j = 1:2
+    x = series{j,1};
+    subplot(2,3,(j-1)*3+1); plot(x,'Color',[0.45 0.45 0.45],'LineWidth',0.3); xlim([1 N]); grid on
+    title(['Draws: ' series{j,2}]); xlabel('retained draw');
+    subplot(2,3,(j-1)*3+2); rm = arrayfun(@(m) median(x(1:m)), 50:10:N);
+    plot(50:10:N, rm,'k','LineWidth',1.2); xlim([1 N]); grid on
+    title('Running median'); xlabel('retained draw');
+    subplot(2,3,(j-1)*3+3); rr = arrayfun(@(k) acf(x,k), 1:20);
+    bar(1:20, rr, 'FaceColor',[0.3 0.3 0.3]); hold on
+    yline(1.96/sqrt(N),'--k'); yline(-1.96/sqrt(N),'--k'); ylim([-0.2 0.2]); grid on
+    title('Autocorrelation of draws'); xlabel('lag');
+end
+exportgraphics(fig, fullfile(projectRoot,'figures','fig_convergence.pdf'),'ContentType','vector');
+close(fig);
+fprintf('Wrote figures/fig_convergence.pdf\nDIAG_P26_COMPLETE\n');
+
+%% ---- local functions ----
+function x = pick(M, Hmax, h)
+    % struct_irf_record{v,s} is (draws x horizons) or (horizons x draws)
+    if size(M,2)==Hmax && size(M,1)~=Hmax; x = M(:,h); else; x = M(h,:)'; end
+end
+function r = acf(x,k)
+    x = x - mean(x); r = (x(1:end-k)'*x(1+k:end)) / (x'*x);
+end
+function s = geyer(rho)
+    % Geyer initial positive sequence: keep pairs while their sum is positive
+    s = []; k = 1;
+    while k+1 <= numel(rho) && (rho(k)+rho(k+1)) > 0
+        s = [s rho(k) rho(k+1)]; k = k+2; %#ok<AGROW>
+    end
+    if isempty(s); s = 0; end
+end
+function rh = splitrhat(x,m)
+    L = floor(numel(x)/m); X = reshape(x(1:L*m), L, m);
+    W = mean(var(X,0,1)); Bv = L*var(mean(X,1));
+    rh = sqrt(((L-1)/L*W + Bv/L)/W);
+end
+function z = geweke(x)
+    n = numel(x); a = x(1:floor(0.1*n)); b = x(floor(0.5*n)+1:end);
+    z = (mean(a)-mean(b)) / sqrt(var(a)/numel(a) + var(b)/numel(b));
+end
+function q = qtl(x,p)
+    xs = sort(x(:)); n = numel(xs); pos = max(1,min(n, p*(n-1)+1));
+    lo = floor(pos); hi = ceil(pos); q = xs(lo)' + (pos-lo).*(xs(hi)'-xs(lo)');
+end

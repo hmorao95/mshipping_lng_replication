@@ -1,0 +1,60 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Hugo Morão
+
+The materials authored for this replication package are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0). They are:
+the MATLAB and Python code (main_replication.m, the run_*.m and post-estimation
+scripts, check_inputs.m, check_requirements.m, generate_lock.m, the settings/
+specs, data/raw/*.py, data/restricted/fill_restricted.m), the documentation,
+the generated results/, figures/ and tables/, and the series constructed by the
+author (trend).
+
+You are free to share and adapt these materials for any purpose, even
+commercially, provided you give appropriate credit, link to the license, and
+indicate if changes were made.
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+Human-readable summary: https://creativecommons.org/licenses/by/4.0/
+
+Attribution: Hugo Morão, "The effects of shipping disruptions on LNG prices,"
+replication package.
+
+===============================================================================
+THIRD-PARTY DATA
+===============================================================================
+The CC BY 4.0 license above does NOT cover third-party data. The series in
+data/data_ngas.xlsx and data/raw/ remain under their
+providers' terms. README.md ("Data availability and licenses") lists every
+series with its terms; in short:
+
+- Global Supply Chain Pressure Index (gscpi): Federal Reserve Bank of New York,
+  under its Terms of Use, https://www.newyorkfed.org/privacy/termsofuse .
+  (c) Federal Reserve Bank of New York. Content from the New York Fed subject
+  to the Terms of Use at newyorkfed.org.
+- World Bank Commodity Price Data (Pink Sheet): CC BY 4.0, The World Bank.
+- Geopolitical risk index (gprh), Caldara and Iacoviello: CC BY 4.0.
+- Economic policy uncertainty (epu), Baker, Bloom and Davis, and energy
+  transportation uncertainty (etu), hosted at policyuncertainty.com: CC BY 4.0.
+- US EIA, US Bureau of Labor Statistics and Federal Reserve Board series:
+  public domain.
+
+Not included, because no license allows their redistribution: the shipping
+price surcharge series and its Covid-purged version (Lapo Bini, Bini 2025), the Baltic Dry
+Index (Baltic Exchange) and the global economic conditions indicator (Baumeister,
+Korobilis and Lee).
+Outputs that print them are not included either. See data/restricted/README.md.
+
+===============================================================================
+THIRD-PARTY SOFTWARE
+===============================================================================
+- export_fig (toolboxes/export_fig)
+  BSD 3-Clause. Copyright (c) 2014, Oliver J. Woodford, Yair M. Altman.
+  See toolboxes/export_fig/LICENSE
+
+- mlock 0.6.0 (mlock-0.6.0)
+  MIT License. See mlock-0.6.0/LICENSE
+  Upstream: https://github.com/hmorao95/mlock
+
+- BEAR toolbox 5.2.2 (European Central Bank) is NOT included. Its End User
+  Licence Agreement does not allow redistribution. See toolboxes/README.md.

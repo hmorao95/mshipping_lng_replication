@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this replication package, please cite the paper below."
+title: "Replication package: The effects of shipping disruptions on LNG prices"
+authors:
+  - family-names: "Morão"
+    given-names: "Hugo"
+    affiliation: "ISEG, University of Lisbon"
+type: software
+license: CC-BY-4.0
+repository-code: "https://github.com/hmorao95/mshipping_lng_replication"
+preferred-citation:
+  type: unpublished
+  title: "The effects of shipping disruptions on LNG prices"
+  authors:
+    - family-names: "Morão"
+      given-names: "Hugo"
+      affiliation: "ISEG, University of Lisbon"
+  year: 2026
