@@ -1,0 +1,30 @@
+# Licensed inputs: never commit (see data/restricted/README.md)
+data/restricted/*.csv
+
+# Created by data/raw/fetch_fred.py and fetch_epu.py (FRED API terms bar storing them)
+data/raw/fred_monthly.csv
+data/raw/epu_monthly.csv
+
+# BEAR toolbox: install locally (its licence bars redistribution; see toolboxes/README.md)
+toolboxes/BEAR-toolbox/
+
+# Estimation outputs: they embed the restricted series
+results/*.mat
+results/*.xlsx
+results/dev_not_used_in_paper/*.mat
+results/dev_not_used_in_paper/*.xlsx
+figures/fig2.png
+
+# Written by fill_restricted.m or from the surcharge series (Bini, 2025): never commit
+data/price_surcharges_index.xlsx
+figures/fig1.png
+tables/table_events.tex
+tables/table_events_full.tex
+tables/table_hd_events.tex
+gen_table_events_full.m
+
+# Run logs and editor files
+*.err
+*.asv
+.DS_Store
+__pycache__/

@@ -1,0 +1,13 @@
+[project]
+name = "mshipping-lng-raw-check"
+version = "0.1.0"
+description = "Rebuilds the stored price series of data/data_ngas.xlsx from the raw data (check_raw.py)."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy==1.26.4",
+    "pandas==2.2.3",
+    "openpyxl>=3.1",
+]
+
+[tool.uv]
+package = false
