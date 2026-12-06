@@ -91,7 +91,7 @@ s.priorf=100;
 s.IRF=1;          % activate impulse response functions (1=yes, 0=no)
 s.IRFperiods=36;  % number of periods for impulse response functions
 s.F=0;            % activate unconditional forecasts (1=yes, 0=no)
-s.FEVD=1;         % activate forecast error variance decomposition (1=yes, 0=no) -- ON for P2.4 pre-war CPI FEVD (Round 2)
+s.FEVD=1;         % activate forecast error variance decomposition (1=yes, 0=no) -- ON for the pre-war CPI FEVD (Table 8)
 s.HD=0;           % activate historical decomposition (1=yes, 0=no)
 s.HDall=0;        % if we want to plot the entire decomposition, all contributions (includes deterministic part)HDall
 s.CF=0;           % activate conditional forecasts (1=yes, 0=no)

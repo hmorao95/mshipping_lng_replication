@@ -1,20 +1,21 @@
-% run_p26_10k.m -- Round-2 point P2.6: independent replication of the baseline
+% run_proxy10k.m -- for Table 11: independent replication of the baseline
 % with 10,000 retained draws and a different random seed.
-% Output goes to results/dev_not_used_in_paper/results_ngas_proxy10k.mat so the
+% Output goes to results/auxiliary/results_ngas_proxy10k.mat so the
 % cached baseline (results/results_ngas_proxy.mat) is left untouched.
-% Run with:  matlab -batch "run_p26_10k"
+% Run with:  matlab -batch "run_proxy10k"
 
 projectRoot = fileparts(mfilename('fullpath'));
 if isempty(projectRoot) || ~isfile(fullfile(projectRoot,'figure_map.csv'))
     projectRoot = pwd;
 end
 toolboxDir = fullfile(projectRoot,'toolboxes');
-outDir     = fullfile(projectRoot,'results','dev_not_used_in_paper');
+outDir     = fullfile(projectRoot,'results','auxiliary');
+if ~isfolder(outDir); mkdir(outDir); end
 
 addpath(genpath(fullfile(toolboxDir,'BEAR-toolbox')));
 addpath(fullfile(toolboxDir,'export_fig'));
 addpath(fullfile(projectRoot,'settings'));
-addpath(fullfile(projectRoot,'settings','not_used_in_paper'));
+addpath(fullfile(projectRoot,'settings','auxiliary'));
 addpath(fullfile(projectRoot,'data'));
 cd(projectRoot);
 check_inputs(projectRoot);   % stops if the licensed series are missing (data/restricted/README.md)
@@ -34,4 +35,4 @@ end
 close all
 f = fullfile(outDir,'results_ngas_proxy10k.mat');
 fprintf('  %s : %d\n', f, isfile(f));
-fprintf('RUN_P26_10K_COMPLETE\n');
+fprintf('RUN_PROXY10K_COMPLETE\n');

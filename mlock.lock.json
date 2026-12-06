@@ -5,14 +5,14 @@
     "name": "mlock",
     "version": "0.6.0"
   },
-  "generated": "2026-12-05 22:25:14",
+  "generated": "2026-12-06 01:17:50",
   "matlab": {
     "version": "26.1.0.3346908 (R2026a) Update 5",
     "release": "2026a",
     "arch": "win64"
   },
   "git": {
-    "commit": "7a47d4d5f9e66d08a9c03550b0e415b5586c42eb",
+    "commit": "95770940c4574dcc394a4274b22c89204a7605ea",
     "branch": "main",
     "dirty": true
   },
@@ -158,8 +158,8 @@
     },
     {
       "path": "main_replication.m",
-      "bytes": 77231,
-      "sha256": "cf1dc72dbb1038779179200f2ddc01f336c10f4d7b195e849159d11e5eaee341"
+      "bytes": 77059,
+      "sha256": "d9dc119babfb958e3597d154cbffd1f17209ed68acfeba692689b93c61c2a074"
     },
     {
       "path": "mlock-0.6.0/+mlock/+internal/absPath.m",
@@ -368,8 +368,8 @@
     },
     {
       "path": "settings/bear_settings_ngas_rob2.m",
-      "bytes": 5215,
-      "sha256": "e5e090141c85c83a94fb234db0923c45cb5623f76bbb21f57f67a38f8f83acbe"
+      "bytes": 5214,
+      "sha256": "c64a97ff5b071350a9b8d968df664859f9b55c111373d20893d30bad88a35fe4"
     },
     {
       "path": "settings/bear_settings_ngas_rob3.m",
@@ -408,13 +408,13 @@
     },
     {
       "path": "tables/table_convergence.tex",
-      "bytes": 1693,
-      "sha256": "547e0f83f06a1f7d279d5c812951df0b9828476e84512e70179c74aed2cea753"
+      "bytes": 1702,
+      "sha256": "52859cd1020521a0649f64daeff2b71c8f0ba59f68799f88aaefc4d91254d19e"
     },
     {
       "path": "tables/table_cpi_specs.tex",
-      "bytes": 2275,
-      "sha256": "3b62a98568831c34e3bb9c94bb6fe21dd1a47dd64b29e7c8ef91ca2f12a980e2"
+      "bytes": 2283,
+      "sha256": "afa5811f617e2ed45986ed96c4209149b0c3e288b00d6558487ff8712249af7c"
     },
     {
       "path": "tables/table_fevd.tex",
@@ -428,8 +428,8 @@
     },
     {
       "path": "tables/table_joint.tex",
-      "bytes": 2456,
-      "sha256": "4c6a6e8d515bd3b19798b94a3463aa442e0b3684bb69564ea648d77acaf30a7e"
+      "bytes": 2457,
+      "sha256": "986aed8b0f71fb7e9cf68d65ea795aa95d17f9e55dfb970950e4a111106bd16e"
     },
     {
       "path": "tables/table_rob_summary.tex",

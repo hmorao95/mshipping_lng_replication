@@ -11,8 +11,8 @@ toolboxes/BEAR-toolbox/
 # Estimation outputs: they embed the restricted series
 results/*.mat
 results/*.xlsx
-results/dev_not_used_in_paper/*.mat
-results/dev_not_used_in_paper/*.xlsx
+results/auxiliary/*.mat
+results/auxiliary/*.xlsx
 figures/fig2.png
 
 # Written by fill_restricted.m or from the surcharge series (Bini, 2025): never commit
