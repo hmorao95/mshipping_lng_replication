@@ -81,9 +81,7 @@ end
 %   proxy  - baseline (sign + IV, Figs 2-5, FEVD table)
 %   chol   - Cholesky/IV comparison (Fig 5)
 %   chol2  - Cholesky with REORDERED variables (uscpi/usipi moved up); the
-%            alternative-ordering robustness for Reviewer P1.2. Estimated
-%            here; its figure (chol vs chol2 overlay) is pending a
-%            presentation decision, so no plot block is wired in yet.
+%            alternative-ordering robustness (Fig 23, chol vs chol2 overlay).
 %   2014   - re-estimate on 2014-2024 subsample (Fig 22, appendix robustness)
 %   rob1  Covid excl. from IV (gscs_nocovid)   rob2  drop RU-UA war
 %   rob3  +ETU  rob4  +EPU
@@ -1924,7 +1922,7 @@ end
 %% ROBUSTNESS 2014-2024 subsample %%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Fig 22 (appendix): re-estimate the model over Feb 2014 - Dec 2024, the
 % window in which the surcharge series is non-zero, overlaid on the
-% 2008-2024 baseline (Reviewer P1.2 / P2.6).
+% 2008-2024 baseline.
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1988,7 +1986,7 @@ end
 %% ROBUSTNESS alternative variable ordering (chol vs chol2) %%%%%%%%%%%%%%%
 % Fig 23 (appendix): does the VAR variable ordering matter? Compare the
 % standard Cholesky ordering (chol) against a reordered Cholesky (chol2)
-% that moves US CPI and US IPI up, right after GSCPI (Reviewer P1.2). The
+% that moves US CPI and US IPI up, right after GSCPI. The
 % baseline sign+correlation identification is ordering-invariant, so the
 % ordering test is run under a recursive scheme where order actually bites.
 % chol2 reorders the endogenous vector, so each baseline panel pulls a

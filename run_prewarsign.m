@@ -1,8 +1,8 @@
-% run_prewarsign.m -- Round-2 point P2.1a: sign-restricted draws for the sample ending
-% 2021m12, without the correlation restriction (12,000 retained draws). joint_p21a.m
+% run_prewarsign.m -- for Tables 7 and 8: sign-restricted draws for the sample ending
+% 2021m12, without the correlation restriction (12,000 retained draws). table_joint.m
 % filters these draws with the surcharge instruments to obtain the specifications of
 % the paper's joint-specification table. About 20 minutes.
-% Output goes to results/dev_not_used_in_paper/results_ngas_prewarsign.mat so the
+% Output goes to results/auxiliary/results_ngas_prewarsign.mat so the
 % cached baseline (results/results_ngas_proxy.mat) is left untouched.
 % Run with:  matlab -batch "run_prewarsign"
 
@@ -11,12 +11,13 @@ if isempty(projectRoot) || ~isfile(fullfile(projectRoot,'figure_map.csv'))
     projectRoot = pwd;
 end
 toolboxDir = fullfile(projectRoot,'toolboxes');
-outDir     = fullfile(projectRoot,'results','dev_not_used_in_paper');
+outDir     = fullfile(projectRoot,'results','auxiliary');
+if ~isfolder(outDir); mkdir(outDir); end
 
 addpath(genpath(fullfile(toolboxDir,'BEAR-toolbox')));
 addpath(fullfile(toolboxDir,'export_fig'));
 addpath(fullfile(projectRoot,'settings'));
-addpath(fullfile(projectRoot,'settings','not_used_in_paper'));
+addpath(fullfile(projectRoot,'settings','auxiliary'));
 addpath(fullfile(projectRoot,'data'));
 cd(projectRoot);
 check_inputs(projectRoot);   % stops if the licensed series are missing (data/restricted/README.md)

@@ -138,9 +138,8 @@ mshipping_lng_replication/
 ├── generate_lock.m          # regenerates mlock.lock.json on a clean path
 ├── mlock.lock.json          # dependency lockfile (SHA-256 of every tracked file)
 ├── figure_map.csv           # machine-readable Figure ↔ code ↔ data map
-├── run_*.m                  # Round-2 estimations (not part of the driver); see below
-├── joint_p21a.m, p24_cpi.m, p25_hd.m, p25_out.m, diag_p26.m
-│                            # Round-2 post-estimation scripts; see below
+├── run_*.m                  # estimations for Tables 7, 8 and 11 (outside the driver)
+├── table_*.m, hd_events.m   # build Tables 5, 7, 8, 11 and Figures 4, 5, 7; see below
 ├── REQUIREMENTS.txt         # human manifest (products + toolbox versions)
 ├── LICENSE                  # CC BY 4.0 (author materials) + third-party terms
 ├── CITATION.cff             # how to cite
@@ -148,7 +147,7 @@ mshipping_lng_replication/
 │   ├── raw/                 # raw prices behind the 100 x log series, fetch scripts, check
 │   └── restricted/          # how to obtain and fill the licensed series
 ├── settings/                # 21 BEAR specs, the single source of truth
-│   └── not_used_in_paper/   # specs behind the Round-2 analyses (sign-only draws, 10,000-draw rerun)
+│   └── auxiliary/           # specs for Tables 7, 8 and 11 (sign-only draws, 10,000-draw rerun)
 ├── results/                 # BEAR estimation summaries (.txt); .mat files are written here
 ├── figures/                 # final outputs, named by build order (fig1..fig23)
 ├── tables/                  # generated LaTeX tables, which the paper \inputs
@@ -239,36 +238,36 @@ because the baseline sign+correlation scheme is ordering-invariant. Because
 
 ---
 
-## Round-2 analyses (reviewer points P2.1a–P2.6)
+## Tables built outside the driver
 
-The revision adds analyses that are **not** run by `main_replication.m`. They
+These tables and figures are **not** built by `main_replication.m`. The scripts
 read the estimates and, where marked, the larger sign-restricted draws below.
 All tables and figures are written to `tables/` and `figures/`, and the paper
 `\input`s or `\includegraphics`-es them. Paper numbers refer to the current
 manuscript.
 
-| Paper object | Script | Reads | Reply point |
-|---|---|---|---|
-| Table 7 (joint specification, instrument contribution) | `joint_p21a.m` | `dev/…prewarsign.mat`, `dev/…proxysign.mat`, `data_ngas.xlsx` | P2.1a |
-| Table 8, Figure 5 (US CPI across specifications) | `p24_cpi.m` | `proxy`, `rob1`, `rob2`, `dev/…prewarsign.mat`, `dev/…proxysign.mat` | P2.4 |
-| Table 5, Figure 4 (event-level historical decomposition; Table 5 not shipped) | `p25_hd.m`, then `p25_out.m` | `results_ngas_proxy.mat` | P2.5 |
-| Table 11, Figure 7 (posterior diagnostics, appendix) | `diag_p26.m` | `proxy`, `dev/…proxy10k.mat` | P2.6 |
+| Paper object | Script | Reads |
+|---|---|---|
+| Table 7 (joint specification, instrument contribution) | `table_joint.m` | `aux/…prewarsign.mat`, `aux/…proxysign.mat`, `data_ngas.xlsx` |
+| Table 8, Figure 5 (US CPI across specifications) | `table_cpi_specs.m` | `proxy`, `rob1`, `rob2`, `aux/…prewarsign.mat`, `aux/…proxysign.mat` |
+| Table 5, Figure 4 (event-level historical decomposition; Table 5 not shipped) | `hd_events.m`, then `table_hd_events.m` | `results_ngas_proxy.mat` |
+| Table 11, Figure 7 (posterior diagnostics, appendix) | `table_convergence.m` | `proxy`, `aux/…proxy10k.mat` |
 
-(`dev/` is `results/dev_not_used_in_paper/`.)
+(`aux/` is `results/auxiliary/`.)
 
 **Estimations that feed them** (long; each writes to
-`results/dev_not_used_in_paper/` and leaves the baseline untouched):
+`results/auxiliary/` and leaves the baseline untouched):
 
-| Script | Specification (`settings/not_used_in_paper/`) | Draws | Time |
+| Script | Specification (`settings/auxiliary/`) | Draws | Time |
 |---|---|---|---|
 | `run_prewarsign.m` | `bear_settings_ngas_prewarsign`: sign restrictions only, sample to 2021m12 | 12,000 | about 20 min |
 | `run_signonly.m` | `bear_settings_ngas_proxysign`: sign restrictions only, full sample | 3,000 | minutes |
-| `run_p26_10k.m` | `bear_settings_ngas_proxy10k`: baseline, new seed | 10,000 | about 20 min |
+| `run_proxy10k.m` | `bear_settings_ngas_proxy10k`: baseline, new seed | 10,000 | about 20 min |
 
 **Run order:** `main_replication` with `replication_mode = true`, then the
 `run_*.m` estimations, then the post-estimation scripts, each with
-`matlab -batch "<name>"`: `diag_p26`, `joint_p21a`, `p24_cpi`, `p25_hd`,
-`p25_out`. `check_requirements` reports which inputs are present. The
+`matlab -batch "<name>"`: `table_convergence`, `table_joint`,
+`table_cpi_specs`, `hd_events`, `table_hd_events`. `check_requirements` reports which inputs are present. The
 month-by-month instrument table of the appendix (Table 10) transcribes Bini
 (2025) and is not part of this package.
 
@@ -276,7 +275,7 @@ month-by-month instrument table of the appendix (Table 10) transcribes Bini
 Covid-purged instrument and the pre-war sample together accepts almost no
 draws, so BEAR cannot simulate it directly. A correlation-restricted
 specification is the sign-restricted one filtered by the correlation test
-(`bear.CheckCorrelWithIV`), so `joint_p21a.m` and `p24_cpi.m` start from
+(`bear.CheckCorrelWithIV`), so `table_joint.m` and `table_cpi_specs.m` start from
 sign-restricted draws and keep those that pass the test with the named
 instrument. Applied with the full instrument, the filter reproduces the directly
 estimated baseline. The scripts print the check. A direct estimation of the

@@ -1,4 +1,4 @@
-% p25_hd.m -- Round-2 point P2.5: event-level historical decomposition of the
+% hd_events.m -- Table 5 and Figure 4, step 1: event-level historical decomposition of the
 % LNG price. The contribution of the shipping shock to the LNG price at date t is
 %     c_t = sum_{s<=t} Theta_{t-s} * eta_{1,s},
 % where Theta_tau is the response of the LNG price to the shock after tau months
@@ -10,7 +10,7 @@
 % and structural impact matrix (D_record) up to the full sample length, because the
 % stored IRFs stop at 36 months. The construction is validated against BEAR's own
 % historical decomposition (hd_record) before anything is reported.
-% No re-estimation. ASCII only. Writes results/p25_hd.mat and prints a summary.
+% No re-estimation. ASCII only. Writes results/hd_events.mat and prints a summary.
 
 projectRoot = fileparts(mfilename('fullpath'));
 if isempty(projectRoot); projectRoot = pwd; end
@@ -83,7 +83,7 @@ end
 tot = C(:,win);
 q = @(x) [quantile(x,0.16,1); quantile(x,0.5,1); quantile(x,0.84,1)];
 
-save(fullfile(projectRoot,'results','p25_hd.mat'),'win','dts','evt','z','grpName','tot','Gc','Ev','EvOther','yr','mo','Theta','E1','-v7.3');
+save(fullfile(projectRoot,'results','hd_events.mat'),'win','dts','evt','z','grpName','tot','Gc','Ev','EvOther','yr','mo','Theta','E1','-v7.3');
 
 % ---- summary -----------------------------------------------------------------
 fprintf('\nTotal shipping contribution to the LNG price (log pts x100), median [68%%]:\n');
@@ -105,4 +105,4 @@ for e = 1:numel(evt)
         dts(evt(e)), z(evt(e)), sel{1}, r(1), lo(1), hi(1), sel{2}, r(2), lo(2), hi(2), sel{3}, r(3), lo(3), hi(3));
 end
 for j = 1:numel(sel); wi = find(dts(win)==sel{j}); qq = q(EvOther(:,wi)); fprintf('months without a surcharge event, %s: %6.2f [%5.2f,%5.2f]\n', sel{j}, qq(2), qq(1), qq(3)); end
-fprintf('\nP25_HD_COMPLETE\n');
+fprintf('\nHD_EVENTS_COMPLETE\n');
