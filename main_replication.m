@@ -1757,7 +1757,7 @@ if replication_mode == true
     fprintf(['\nRe-estimation changed results/ and figures/. ' ...
              'Regenerate the lockfile:  run generate_lock\n']);
 elseif isfile(lockFile)
-    addpath(fullfile(projectRoot,'mlock-0.6.0'));
+    addpath(fullfile(projectRoot,'mlock-0.7.1'));
     [ok, report] = mlock.verify(lockFile);
     if ~ok
         warning('mlock drift: %d changed, %d missing. See report.', ...

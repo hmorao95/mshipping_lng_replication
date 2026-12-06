@@ -11,7 +11,7 @@ root = fileparts(mfilename('fullpath'));
 oldPath = path;
 cleanup = onCleanup(@() path(oldPath));          %#ok<NASGU>  restore path on exit
 restoredefaultpath;                              % factory path only
-addpath(fullfile(root,'mlock-0.6.0'));           % the lockfile tool (+mlock)
+addpath(fullfile(root,'mlock-0.7.1'));           % the lockfile tool (+mlock)
 addpath(fullfile(root,'settings'));              % estimation specs
 addpath(genpath(fullfile(root,'toolboxes')));    % export_fig (+ BEAR once installed; not bundled)
 

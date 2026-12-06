@@ -26,6 +26,16 @@ function res = resolve(entryPoints, opts)
 %      Folder that defines "inside the project". Files under it are returned as
 %      project-relative paths; everything else is external. Default: folder of
 %      the first entry point.
+%    - CleanPath (logical) -
+%      Resolve on a factory-default path (MathWorks toolboxes only) plus the
+%      project, so unrelated projects on your MATLAB path cannot leak into the
+%      result. Default: ``false``. The original path is always restored.
+%    - AllowShadowing (logical) -
+%      Proceed even if a project file is named like a core MATLAB function
+%      (e.g. exist.m, fileparts.m). Such a file would run during dependency
+%      analysis, so by default resolution stops with
+%      mlock:resolve:shadowsMatlab. Set true only for projects you trust.
+%      Default: ``false``.
 %    - Verbose (logical) -
 %      Print a short progress line. Default: ``true``.
 %
@@ -56,6 +66,12 @@ arguments
     entryPoints (1,:) string
     % Empty "" is the "not supplied" sentinel; strlength()>0 tests for it below.
     opts.ProjectRoot (1,1) string = ""
+    % Resolve against a factory-default path (MathWorks toolboxes only) + the
+    % project, so a stray project on the current path cannot leak into the lock.
+    opts.CleanPath (1,1) logical = false
+    % Allow project files that shadow core MATLAB functions (they would run
+    % inside the dependency analysis below). Off by default for safety.
+    opts.AllowShadowing (1,1) logical = false
     opts.Verbose (1,1) logical = true
 end
 
@@ -86,7 +102,7 @@ for i = 1:numel(entryPoints)
     ap = "";
     % Preference 1: if a root is given and the entry is relative, try it there
     % first (the intuitive "paths are relative to my project" behavior).
-    if haveRoot && ~isAbsoluteEntry(ep)
+    if haveRoot && ~mlock.internal.isAbsolutePath(ep)
         cand = fullfile(char(root), char(ep));
         if isfile(cand)
             ap = mlock.internal.absPath(cand);
@@ -140,6 +156,28 @@ if ~isempty(outside)
         numel(outside), root, strjoin(outside, sprintf('\n  ')));
 end
 
+% --- Refuse to put code on the path that would hijack the analysis itself ---
+% requiredFilesAndProducts calls core functions (exist, which, fileparts,
+% unique, ...) while the project is first on the path, so a project file with
+% one of those names would RUN during resolution. Scan before touching the path.
+scanFolders = string(strsplit(genpath(char(root)), pathsep));
+for i = 1:numel(eps)
+    scanFolders(end+1) = string(fileparts(char(eps(i)))); %#ok<AGROW>
+end
+scanFolders = scanFolders(strlength(scanFolders) > 0);
+shadows = mlock.internal.findShadowing(scanFolders);
+if ~isempty(shadows)
+    msg = sprintf(['%d project file(s) are named like core MATLAB functions and ' ...
+        'would run during dependency analysis:\n  %s'], ...
+        numel(shadows), strjoin(shadows, sprintf('\n  ')));
+    if opts.AllowShadowing
+        warning('mlock:resolve:shadowsMatlab', '%s', msg);
+    else
+        error('mlock:resolve:shadowsMatlab', ['%s\nRename them, or pass ' ...
+            'AllowShadowing=true if you trust this project.'], msg);
+    end
+end
+
 if opts.Verbose
     fprintf('mlock: resolving %d entry point(s) under %s ...\n', numel(eps), root);
 end
@@ -152,6 +190,14 @@ oldPath = path();                                   % snapshot to restore later
 % onCleanup restores the path even if the analysis errors out (exception-safe);
 % we still clear it explicitly right after the call to restore ASAP on success.
 restorePath = onCleanup(@() path(oldPath)); %#ok<NASGU>
+if opts.CleanPath
+    % Reset to the factory path (MathWorks toolboxes only) so nothing the user
+    % has on their path - notably unrelated projects - can be resolved and leak
+    % into the lock. IMPORTANT: this removes +mlock from the path too, so no
+    % mlock.internal.* call may run until the path is restored below; only core
+    % builtins (addpath/genpath/fileparts/requiredFilesAndProducts) run here.
+    restoredefaultpath();
+end
 addpath(genpath(char(root)));                       % all project subfolders
 for i = 1:numel(eps)                                % cover entries outside root too
     addpath(fileparts(char(eps(i))));
@@ -159,7 +205,7 @@ end
 % flist: cellstr of absolute paths of every required user file (incl. entries).
 % plist: struct array of required products (Name/Version/ProductNumber/Certain).
 [flist, plist] = matlab.codetools.requiredFilesAndProducts(cellstr(eps));
-clear restorePath;   % triggers the onCleanup now -> path restored on success
+clear restorePath;   % triggers the onCleanup now -> full path restored on success
 flist = string(flist(:)');                          % -> string row for slicing
 
 % --- Split required files into internal (project) and external ---
@@ -222,20 +268,5 @@ res.products      = products;   % sorted struct array
 if opts.Verbose
     fprintf('mlock: %d project file(s), %d external file(s), %d product(s).\n', ...
         numel(files), numel(external), numel(products));
-end
-end
-
-% ------------------------------------------------------------------------
-function tf = isAbsoluteEntry(p)
-% True if P looks absolute. Kept local (and separate from the more general
-% internal.absPath) because here we only need a cheap syntactic test to decide
-% whether to try resolving relative to ProjectRoot first.
-p = char(p);
-if ispc
-    % Windows absolute forms: drive ("C:\" or "C:/"), UNC ("\\srv"), or "//srv".
-    tf = ~isempty(regexp(p, '^([A-Za-z]:[\\/]|\\\\|//)', 'once'));
-else
-    % POSIX: absolute paths start at the filesystem root.
-    tf = startsWith(p, '/');
 end
 end

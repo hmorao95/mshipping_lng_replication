@@ -3,16 +3,16 @@
   "schema_version": 3,
   "generator": {
     "name": "mlock",
-    "version": "0.6.0"
+    "version": "0.7.1"
   },
-  "generated": "2026-12-06 09:22:07",
+  "generated": "2026-12-06 10:43:47",
   "matlab": {
     "version": "26.1.0.3346908 (R2026a) Update 5",
     "release": "2026a",
     "arch": "win64"
   },
   "git": {
-    "commit": "d25d699ca3a0dded472603408bff27209075726c",
+    "commit": "d8d527a742731b4d3bab8951dcac3f04b51c9953",
     "branch": "main",
     "dirty": true
   },
@@ -154,42 +154,42 @@
     {
       "path": "main_replication.m",
       "bytes": 66744,
-      "sha256": "1c3a4fb0e1d4935a583aac2b566c6a345bc16408bd430e174bf5948d06368aac"
+      "sha256": "2c37bc8b4a4699eeec5309bb0588be81bcc50235b94f1ee58080f97167395efc"
     },
     {
-      "path": "mlock-0.6.0/+mlock/+internal/absPath.m",
-      "bytes": 3072,
-      "sha256": "b0b104c98eb8e485087a8866b78d66e492490c0b84d6119d19b26e413512fa6f"
+      "path": "mlock-0.7.1/+mlock/+internal/absPath.m",
+      "bytes": 4518,
+      "sha256": "c6e46c5be1a7eab1a52528e157184576fe334ed201fb34df9335ad9d027716f3"
     },
     {
-      "path": "mlock-0.6.0/+mlock/+internal/expandMatlabRoot.m",
+      "path": "mlock-0.7.1/+mlock/+internal/expandMatlabRoot.m",
       "bytes": 750,
       "sha256": "4b6596768ab61f7a0ac60062a9fa8732cf24a915e681076d6404dc0290c63a17"
     },
     {
-      "path": "mlock-0.6.0/+mlock/+internal/isTextFile.m",
+      "path": "mlock-0.7.1/+mlock/+internal/isTextFile.m",
       "bytes": 1201,
       "sha256": "e3e400fecc427d02461834adfc6ec86ae51a54b73a222bc2132f054642a430ce"
     },
     {
-      "path": "mlock-0.6.0/+mlock/+internal/normalizeNewlines.m",
+      "path": "mlock-0.7.1/+mlock/+internal/normalizeNewlines.m",
       "bytes": 1219,
       "sha256": "d2061f5cbc58a1401179f6aee64f8c821c5822a35770961dd1cfd6d6e8a5a2f3"
     },
     {
-      "path": "mlock-0.6.0/+mlock/+internal/sha256File.m",
+      "path": "mlock-0.7.1/+mlock/+internal/sha256File.m",
       "bytes": 3362,
       "sha256": "2b18122419155a5efc9dc09ee4c4e79a090700b8cca8a7c4edcf883196c729ab"
     },
     {
-      "path": "mlock-0.6.0/+mlock/+internal/toPosix.m",
+      "path": "mlock-0.7.1/+mlock/+internal/toPosix.m",
       "bytes": 336,
       "sha256": "815164926b6fa94a8c28a7c3da47a62115fd0f7b1483e086e7357c57115e7649"
     },
     {
-      "path": "mlock-0.6.0/+mlock/verify.m",
-      "bytes": 7021,
-      "sha256": "de3922f1564e3256727440084c8fdce151bd1e1c814958070c0644bcb0aaeceb"
+      "path": "mlock-0.7.1/+mlock/verify.m",
+      "bytes": 7891,
+      "sha256": "59cd27ba5dfa9d2ac1cb575c68796371b8638399aecd3ed7482272039e52d39b"
     },
     {
       "path": "results/results_ngas_2014.txt",

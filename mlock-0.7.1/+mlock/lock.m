@@ -41,6 +41,14 @@ function lk = lock(entryPoints, opts)
 %    - Timestamp (logical) -
 %      Embed a ``generated`` timestamp. Set ``false`` for byte-reproducible
 %      lockfiles (no churn when dependencies are unchanged). Default: ``true``.
+%    - CleanPath (logical) -
+%      Resolve on a factory-default path (MathWorks toolboxes only) plus the
+%      project, so unrelated projects on your MATLAB path cannot leak into
+%      ``external_files``. Default: ``false``.
+%    - AllowShadowing (logical) -
+%      Proceed even if a project file is named like a core MATLAB function
+%      (it would run during dependency analysis). Default: ``false``, which
+%      stops with mlock:resolve:shadowsMatlab. See mlock.resolve.
 %    - Git (logical) -
 %      Record git provenance (commit, branch, dirty flag) when the project is in
 %      a git repo, under a ``git`` block. Default: ``true`` (omitted for non-git
@@ -84,6 +92,8 @@ arguments
     opts.HashExternal     (1,1) logical = false
     opts.NormalizeNewlines (1,1) logical = true
     opts.Timestamp        (1,1) logical = true
+    opts.CleanPath        (1,1) logical = false
+    opts.AllowShadowing   (1,1) logical = false
     opts.Git              (1,1) logical = true
     opts.Meta             (1,1) struct  = struct()
     opts.Write            (1,1) logical = true
@@ -92,7 +102,8 @@ end
 
 % Step 1: discover dependencies. resolve() does the code analysis and returns
 % project files (relative), external files (absolute), products, and the root.
-res  = mlock.resolve(entryPoints, ProjectRoot=opts.ProjectRoot, Verbose=opts.Verbose);
+res  = mlock.resolve(entryPoints, ProjectRoot=opts.ProjectRoot, ...
+    CleanPath=opts.CleanPath, AllowShadowing=opts.AllowShadowing, Verbose=opts.Verbose);
 root = res.root;
 
 % --- Collect the project-relative files to pin (resolved + extras) ---
@@ -103,6 +114,12 @@ if ~isempty(opts.Extra)
     % expandGlobs errors on a pattern that matches nothing (catches typos);
     % unique() merges + sorts so a file named in both places is pinned once.
     relFiles = unique([relFiles, mlock.internal.expandGlobs(opts.Extra, root)]);
+end
+% A lock that pins no project file verifies nothing; refuse to produce one.
+if isempty(relFiles)
+    error('mlock:lock:noFiles', ...
+        ['No project files resolved under %s; the lock would pin nothing. ' ...
+         'Check that ProjectRoot contains the entry points.'], root);
 end
 
 % --- Assemble the lock struct (field insertion order == JSON key order) ---

@@ -20,6 +20,10 @@ function lk = update(lockPath, opts)
 %    - ProjectRoot (string) -
 %      Root the lock's relative entry points are resolved against. Default: the
 %      folder containing the lockfile.
+%    - AllowShadowing (logical) -
+%      Proceed even if a project file is named like a core MATLAB function
+%      (it would run during dependency analysis). Default: ``false``. See
+%      mlock.resolve.
 %    - Verbose (logical) -
 %      Print progress. Default: ``true``.
 %
@@ -38,6 +42,8 @@ function lk = update(lockPath, opts)
 arguments
     lockPath (1,1) string
     opts.ProjectRoot (1,1) string = ""
+    opts.CleanPath (1,1) logical = false
+    opts.AllowShadowing (1,1) logical = false
     opts.Verbose (1,1) logical = true
 end
 
@@ -62,10 +68,16 @@ if isempty(eps)
 end
 epAbs = strings(1, numel(eps));
 for i = 1:numel(eps)
-    cand = fullfile(char(root), char(replace(eps(i), "/", filesep)));
+    % lock stores entries under the root relative to it, and entries outside
+    % the root as absolute paths; honor both forms.
+    if mlock.internal.isAbsolutePath(eps(i))
+        cand = char(replace(eps(i), "/", filesep));
+    else
+        cand = fullfile(char(root), char(replace(eps(i), "/", filesep)));
+    end
     if ~isfile(cand)
         error('mlock:update:missingEntry', ...
-            'Entry point from the lock not found under root: %s', eps(i));
+            'Entry point from the lock not found: %s', eps(i));
     end
     epAbs(i) = mlock.internal.absPath(cand);
 end
@@ -97,7 +109,7 @@ git = isfield(old, 'git');   % preserve whether provenance was recorded
 % --- Rewrite the lock in place ---
 lk = mlock.lock(epAbs, ProjectRoot=root, Output=lockPath, Extra=extra, ...
     NormalizeNewlines=normalize, Timestamp=timestamp, HashExternal=hashExternal, ...
-    Git=git, Meta=meta, Verbose=opts.Verbose);
+    CleanPath=opts.CleanPath, AllowShadowing=opts.AllowShadowing, Git=git, Meta=meta, Verbose=opts.Verbose);
 
 if opts.Verbose
     fprintf('mlock: lock updated in place: %s\n', lockPath);

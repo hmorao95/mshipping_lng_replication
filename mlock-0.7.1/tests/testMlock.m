@@ -97,6 +97,149 @@ verifyEqual(tc, rep.nMissing, 1);
 verifyTrue(tc, ismember("data/in.csv", rep.missing));
 end
 
+function testVerifyRejectsEmptyLock(tc)
+% A lock that pins no files must not report OK (it would pass any tampering).
+writeText(tc.TestData.lock, '{"schema":"mlock-lock","matlab":{"release":"2024b"},"files":[]}');
+verifyError(tc, @() mlock.verify(tc.TestData.lock, Verbose=false), 'mlock:verify:emptyLock');
+end
+
+function testVerifyRejectsMalformedLock(tc)
+writeText(tc.TestData.lock, '{"schema":"mlock-lock","matlab":{"release":"2024b"},"files":"x"}');
+verifyError(tc, @() mlock.verify(tc.TestData.lock, Verbose=false), 'mlock:verify:badLock');
+writeText(tc.TestData.lock, '{"schema":"mlock-lock","matlab":{"release":"2024b"}}');
+verifyError(tc, @() mlock.verify(tc.TestData.lock, Verbose=false), 'mlock:verify:badLock');
+writeText(tc.TestData.lock, '{"schema":"mlock-lock","matlab":{"release":"2024b"},"files":[{"path":"main.m"}]}');
+verifyError(tc, @() mlock.verify(tc.TestData.lock, Verbose=false), 'mlock:verify:badLock');
+end
+
+function testLockRefusesToPinNothing(tc)
+% Entry point outside ProjectRoot -> no project files -> no lock.
+other = tempname; mkdir(other);
+cleanup = onCleanup(@() rmdir(other, 's')); %#ok<NASGU>
+ws = warning();   % full warning state, restored below
+restore = onCleanup(@() warning(ws)); %#ok<NASGU>
+warning('off', 'mlock:resolve:entryOutsideRoot');
+warning('off', 'mlock:resolve:foreignExternals');
+verifyError(tc, @() mlock.lock(fullfile(tc.TestData.proj, 'main.m'), ...
+    ProjectRoot=other, Write=false, Verbose=false), 'mlock:lock:noFiles');
+end
+
+function testShortPathRootStillPinsProjectFiles(tc)
+% Windows 8.3 short names (e.g. C:\Users\ABCDEF~1) must not make project files
+% look external; regression for a lock with zero files that verified OK.
+tc.assumeTrue(ispc, 'Windows-only: 8.3 short names.');
+base = tempname; mkdir(base);
+cleanup = onCleanup(@() rmdir(base, 's')); %#ok<NASGU>
+longProj = fullfile(base, 'Long Project Folder');
+copyfile(tc.TestData.proj, longProj);
+shortProj = shortName(longProj);
+tc.assumeTrue(contains(shortProj, '~') && isfolder(shortProj), ...
+    '8.3 short names are disabled on this volume.');
+lk = mlock.lock("main.m", ProjectRoot=shortProj, Write=false, Verbose=false);
+paths = string({lk.files.path});
+verifyTrue(tc, all(ismember(["main.m" "lib/helper.m" "lib/secondlevel.m"], paths)), ...
+    'Project files must be pinned when the root is given as a short path.');
+end
+
+function testAbsPathExpandsShortNames(tc)
+tc.assumeTrue(ispc, 'Windows-only: 8.3 short names.');
+longDir = fullfile(tc.TestData.proj, 'A Long Folder Name');
+mkdir(longDir);
+shortDir = shortName(longDir);
+tc.assumeTrue(contains(shortDir, '~'), '8.3 short names are disabled on this volume.');
+verifyFalse(tc, contains(mlock.internal.absPath(shortDir), '~'), ...
+    'absPath must expand every 8.3 segment.');
+verifyTrue(tc, endsWith(mlock.internal.absPath(shortDir), filesep + "A Long Folder Name"));
+end
+
+function testShadowingProjectIsRefusedBeforeRunning(tc)
+% A project file named like a core MATLAB function would run inside
+% requiredFilesAndProducts; resolve must refuse BEFORE putting it on the path.
+marker = fullfile(tc.TestData.proj, 'shadow_ran.txt');
+touch = sprintf("fid = fopen('%s', 'w'); fclose(fid);", strrep(marker, "'", "''"));
+writeText(fullfile(tc.TestData.proj, 'lib', 'exist.m'), ...
+    ["function varargout = exist(varargin)"; touch; ...
+     "[varargout{1:max(nargout,1)}] = builtin('exist', varargin{:});"; "end"]);
+verifyError(tc, @() mlock.lock("main.m", ProjectRoot=tc.TestData.proj, ...
+    Write=false, Verbose=false), 'mlock:resolve:shadowsMatlab');
+verifyFalse(tc, isfile(marker), 'The shadowing file must never run.');
+end
+
+function testClassFolderOnBuiltinTypeIsRefused(tc)
+% @char/... adds methods to a built-in type, so it can hijack the analysis too.
+mkdir(fullfile(tc.TestData.proj, 'lib', '@char'));
+writeText(fullfile(tc.TestData.proj, 'lib', '@char', 'zz_mlock_test.m'), ...
+    ["function y = zz_mlock_test(x)"; "  y = x;"; "end"]);
+verifyError(tc, @() mlock.resolve("main.m", ProjectRoot=tc.TestData.proj, ...
+    Verbose=false), 'mlock:resolve:shadowsMatlab');
+end
+
+function testAllowShadowingProceedsWithWarning(tc)
+writeText(fullfile(tc.TestData.proj, 'lib', 'magic.m'), ...
+    ["function m = magic(n)"; "  m = ones(n);"; "end"]);
+res = verifyWarning(tc, @() mlock.resolve("main.m", ProjectRoot=tc.TestData.proj, ...
+    AllowShadowing=true, Verbose=false), 'mlock:resolve:shadowsMatlab');
+verifyTrue(tc, ismember("lib/helper.m", res.files));
+% status re-resolves, so it needs the same opt-in.
+ws = warning('off', 'mlock:resolve:shadowsMatlab');
+restore = onCleanup(@() warning(ws)); %#ok<NASGU>
+mlock.lock("main.m", ProjectRoot=tc.TestData.proj, AllowShadowing=true, Verbose=false);
+verifyError(tc, @() mlock.status(tc.TestData.lock, Verbose=false), 'mlock:resolve:shadowsMatlab');
+[~, inSync] = mlock.status(tc.TestData.lock, AllowShadowing=true, Verbose=false);
+verifyTrue(tc, inSync);
+end
+
+function testNonShadowingNamesAreNotFlagged(tc)
+hits = mlock.internal.findShadowing(string(fullfile(tc.TestData.proj, 'lib')));
+verifyEmpty(tc, hits, 'Ordinary project function names must not be flagged.');
+end
+
+function testGitProvenanceWithHostileFolderName(tc)
+% The folder name must reach git verbatim: no shell expansion or injection.
+[gitStatus, ~] = system('git --version');
+assumeEqual(tc, gitStatus, 0, 'git is required for this test.');
+base = tempname; mkdir(base);
+c = onCleanup(@() rmdir(base, 's')); %#ok<NASGU>
+marker = fullfile(base, 'injected');
+oldMarker = getenv('MLOCK_MARKER'); setenv('MLOCK_MARKER', marker);
+m = onCleanup(@() setenv('MLOCK_MARKER', oldMarker)); %#ok<NASGU>
+if ispc
+    name = 'pct%PATH%dir & echo x';    % old code expanded %PATH%
+else
+    % Old code ran both substitutions; the marker path comes from the env.
+    name = 'q"$(touch "$MLOCK_MARKER")"`touch "$MLOCK_MARKER"`';
+end
+repo = fullfile(base, name);
+mkdir(repo);
+writeText(fullfile(repo, 'main.m'), ["function main()"; "  disp(1);"; "end"]);
+runGitOrSkip(tc, repo, 'init -q');
+runGitOrSkip(tc, repo, 'add -A');
+runGitOrSkip(tc, repo, '-c user.email=t@e -c user.name=t commit -q -m init');
+lk = mlock.lock("main.m", ProjectRoot=repo, Write=false, Verbose=false);
+verifyTrue(tc, isfield(lk, 'git') && isfield(lk.git, 'commit'), ...
+    'git provenance must be recorded for a folder with shell metacharacters.');
+verifyFalse(tc, isfile(marker), 'The folder name must never run as a command.');
+end
+
+function testStatusAndUpdateWithEntryOutsideRoot(tc)
+% lock stores an entry outside ProjectRoot as an absolute path; status and
+% update must accept it instead of failing with missingEntry.
+other = tempname; mkdir(other);
+c = onCleanup(@() rmdir(other, 's')); %#ok<NASGU>
+writeText(fullfile(other, 'outside_main.m'), ...
+    ["function outside_main()"; "  disp(helper(1));"; "end"]);
+ws = warning('off', 'mlock:resolve:entryOutsideRoot');
+restore = onCleanup(@() warning(ws)); %#ok<NASGU>
+w2 = warning('off', 'mlock:resolve:foreignExternals');
+restore2 = onCleanup(@() warning(w2)); %#ok<NASGU>
+lk = mlock.lock(string(fullfile(other, 'outside_main.m')), ProjectRoot=tc.TestData.proj, Verbose=false);
+verifyTrue(tc, mlock.internal.isAbsolutePath(lk.entry_points{1}));
+[~, inSync] = mlock.status(tc.TestData.lock, Verbose=false);
+verifyTrue(tc, inSync, 'status must re-resolve an absolute entry point.');
+lk2 = mlock.update(tc.TestData.lock, Verbose=false);
+verifyEqual(tc, lk2.entry_points, lk.entry_points);
+end
+
 function testCheckPassesForCurrentEnv(tc)
 mlock.lock("main.m", ProjectRoot=tc.TestData.proj, Verbose=false);
 ok = mlock.check(tc.TestData.lock, Verbose=false);
@@ -332,6 +475,33 @@ verifyTrue(tc, any(contains(res.foreignFiles, "stray_helper.m")), ...
     'The stray-path dependency must be listed in foreignFiles.');
 end
 
+function testCleanPathKeepsForeignFilesOut(tc)
+% With an unrelated folder on the path, the default records the stray file (and
+% warns); CleanPath resolves on a factory path so it cannot leak in at all.
+foreign = tempname;
+mkdir(foreign);
+writeText(fullfile(foreign, 'stray_helper.m'), ["function y = stray_helper()"; "  y = 5;"; "end"]);
+writeText(fullfile(tc.TestData.proj, 'main.m'), ...
+    ["function main()"; "  disp(stray_helper());"; "end"]);
+addpath(foreign);
+c = onCleanup(@() cleanupForeign(foreign));
+
+% Default behaviour: stray file is recorded and a warning is raised.
+resDirty = verifyWarning(tc, ...
+    @() mlock.resolve("main.m", ProjectRoot=tc.TestData.proj, Verbose=false), ...
+    'mlock:resolve:foreignExternals');
+verifyTrue(tc, any(contains(resDirty.externalFiles, "stray_helper.m")));
+
+% CleanPath: the stray project is off the path, so it never enters the result.
+resClean = mlock.resolve("main.m", ProjectRoot=tc.TestData.proj, ...
+    CleanPath=true, Verbose=false);
+verifyFalse(tc, any(contains(resClean.externalFiles, "stray_helper.m")), ...
+    'CleanPath must keep stray-path files out of the resolution.');
+verifyEmpty(tc, resClean.foreignFiles);
+% The project's own files are still resolved on the clean path.
+verifyTrue(tc, ismember("main.m", resClean.files));
+end
+
 function testNonGitProjectHasNoGitBlock(tc)
 % The per-test temp project is not a git repo, so no git block should appear.
 lk = mlock.lock("main.m", ProjectRoot=tc.TestData.proj, Write=false, Verbose=false);
@@ -377,7 +547,14 @@ end
 end
 
 function runGitOrSkip(tc, repo, args)
-st = system(sprintf('git -C "%s" %s', repo, args));
+% Folder passed via an environment variable so hostile names stay inert.
+old = getenv('MLOCK_TEST_REPO'); setenv('MLOCK_TEST_REPO', repo);
+c = onCleanup(@() setenv('MLOCK_TEST_REPO', old)); %#ok<NASGU>
+if ispc
+    st = system(['git -C "%MLOCK_TEST_REPO%" ' args]);
+else
+    st = system(['git -C "$MLOCK_TEST_REPO" ' args]);
+end
 assumeEqual(tc, st, 0, sprintf('git %s failed', args));
 end
 
@@ -400,4 +577,13 @@ function appendText(fname, line)
 fid = fopen(fname, 'a');
 c = onCleanup(@() fclose(fid));
 fprintf(fid, '%s\n', char(line));
+end
+
+function s = shortName(p)
+% Windows 8.3 short form of an existing path (or P itself if unavailable).
+[st, out] = system(sprintf('cmd /c for %%I in ("%s") do @echo %%~sI', p));
+s = strtrim(out);
+if st ~= 0 || isempty(s)
+    s = p;
+end
 end

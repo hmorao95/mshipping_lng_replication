@@ -52,8 +52,8 @@ THIRD-PARTY SOFTWARE
   BSD 3-Clause. Copyright (c) 2014, Oliver J. Woodford, Yair M. Altman.
   See toolboxes/export_fig/LICENSE
 
-- mlock 0.6.0 (mlock-0.6.0)
-  MIT License. See mlock-0.6.0/LICENSE
+- mlock 0.7.1 (mlock-0.7.1)
+  MIT License. See mlock-0.7.1/LICENSE
   Upstream: https://github.com/hmorao95/mlock
 
 - BEAR toolbox 5.2.2 (European Central Bank) is NOT included. Its End User

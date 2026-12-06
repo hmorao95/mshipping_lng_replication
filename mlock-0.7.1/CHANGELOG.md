@@ -5,6 +5,66 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] - 2026-12-05
+
+### Security
+
+- Git provenance no longer builds a shell command from the project folder name.
+  The folder now reaches `git -C` through an environment variable, so quotes,
+  `$(...)`, backticks or `%VAR%` in the name can neither run commands nor be
+  expanded. Before, a crafted folder name could run commands on Linux/macOS,
+  and on Windows a name containing `%VAR%` silently lost its git block.
+- The pre-commit lint hook (`tools/run_matlab_hook.py --mode lint`) passes file
+  names to MATLAB through an environment variable instead of pasting them into
+  MATLAB code, so a quote in a file name cannot break out and run as code.
+
+### Fixed
+
+- `mlock.status` and `mlock.update` accept entry points that `mlock.lock` stored
+  as absolute paths (entries outside `ProjectRoot`). Before, they failed with
+  `missingEntry`.
+
+## [0.7.0] - 2026-12-05
+
+### Security
+
+- `resolve` (and so `lock`, `status`, `update`, `audit`) no longer runs code from
+  the project it analyzes. It used to put the project first on the MATLAB path
+  before `requiredFilesAndProducts`, so a project file named like a core MATLAB
+  function (`exist.m`, `which.m`, `fileparts.m`, `unique.m`, ...) or a class
+  folder on a built-in type (`@char`) ran inside the analysis. Such files are now
+  detected before the path changes, and resolution stops with
+  `mlock:resolve:shadowsMatlab`. Copies of toolbox functions (e.g. `nanmean.m`)
+  are not flagged.
+
+### Added
+
+- `AllowShadowing` option on `resolve`, `lock`, `update`, `status` and `audit`
+  (default `false`) to proceed, with a warning, for a trusted project that
+  shadows core functions.
+
+## [0.6.2] - 2026-12-05
+
+### Fixed
+
+- Windows 8.3 short paths (e.g. `C:\Users\ABCDEF~1\...`, common under `tempdir`)
+  no longer make every project file look external. `absPath` now expands short
+  names, so a lock made from a short-path root pins the project files instead of
+  recording none.
+- `mlock.verify` no longer reports OK for a lock that pins nothing. A missing,
+  malformed or empty `files` list now raises `mlock:verify:badLock` or
+  `mlock:verify:emptyLock`, and `mlock.lock` refuses to write a lock with no
+  project files (`mlock:lock:noFiles`). Before, such a lock passed any tampering.
+
+## [0.6.1] - 2026-08-02
+
+### Added
+
+- `CleanPath` option on `mlock.lock` / `mlock.resolve` / `mlock.update` (default
+  `false`): resolves against a factory-default path (MathWorks toolboxes only)
+  plus the project, so unrelated projects on the MATLAB path cannot leak into
+  `external_files`. Turns the foreign-externals *warning* into a *prevention*.
+
 ## [0.6.0] - 2026-08-02
 
 ### Added

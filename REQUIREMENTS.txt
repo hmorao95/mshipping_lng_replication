@@ -23,7 +23,7 @@ export_fig             3.x     toolboxes/export_fig
                        Upstream: https://github.com/ojwoodford/export_fig
                        (used only to write figures/fig*.png at -r300)
 
-mlock                  0.6.0   mlock-0.6.0
+mlock                  0.7.1   mlock-0.7.1
                        Lockfile tool (+mlock package); MIT.
                        Upstream: https://github.com/hmorao95/mlock
 

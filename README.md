@@ -153,7 +153,7 @@ mshipping_lng_replication/
 ├── figures/                 # final outputs, under the names the paper uses (see the map)
 ├── tables/                  # generated LaTeX tables, which the paper \inputs
 ├── toolboxes/               # export_fig (bundled); install BEAR 5.2.2 here (see its README)
-└── mlock-0.6.0/             # the lockfile tool (+mlock package), VCS stripped
+└── mlock-0.7.1/             # the lockfile tool (+mlock package), VCS stripped
 ```
 
 `settings/` is authoritative; everything a run generates flows to `results/`,
@@ -304,7 +304,7 @@ not WTI.
 ## Integrity lock (mlock)
 
 The lockfile `mlock.lock.json` is produced by [mlock](https://github.com/hmorao95/mlock)
-(bundled under `mlock-0.6.0/`). It discovers the driver's dependencies via
+(bundled under `mlock-0.7.1/`). It discovers the driver's dependencies via
 `requiredFilesAndProducts`, pins every tracked file by SHA-256, and records the
 MATLAB release and product versions. A run verifies against it and warns on
 drift. The shipped lock describes the package as distributed: without BEAR and
@@ -320,7 +320,7 @@ To gate the package in one call (it PASSes only if contents, the dependency set
 and the environment all match):
 
 ```matlab
-addpath('mlock-0.6.0'); mlock.audit('mlock.lock.json')
+addpath('mlock-0.7.1'); mlock.audit('mlock.lock.json')
 ```
 
 The lock must contain **0 external files**; a non-empty `external_files` means
