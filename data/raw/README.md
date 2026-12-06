@@ -20,17 +20,18 @@ model (`rob4`).
 
 **Files**
 
-- `pinksheet_monthly.csv`: Pink Sheet nominal LNG price (Japan), from `fetch_pinksheet.py`
-  (uses the [worldbank-commodities](https://github.com/hmorao95/worldbank-commodities-api) wrapper, no key).
-- `eia_oil_monthly.csv`: EIA imported refiners' acquisition cost, from `fetch_eia_oil.py` (uses the [eia-api](https://github.com/hmorao95/eia-api)
-  wrapper, needs a free `EIA_API_KEY`).
-- `fred_monthly.csv` (**not shipped**; run `fetch_fred.py` to create it): CPI,
-  industrial production, through the FRED API (uses
-  the [fred-api](https://github.com/hmorao95/fred-api) wrapper, needs a free
-  `FRED_API_KEY`).
+- `pinksheet_monthly.csv`: Pink Sheet nominal LNG price (Japan), from
+  `fetch_pinksheet.py` (uses the
+  [worldbank-commodities](https://pypi.org/project/worldbank-commodities/)
+  package, no key).
+- `eia_oil_monthly.csv`: EIA imported refiners' acquisition cost, from
+  `fetch_eia_oil.py` (EIA API v2, needs a free `EIA_API_KEY`).
+- `fred_monthly.csv` (**not shipped**; run `fetch_fred.py` to create it): CPI
+  and industrial production, through the FRED API (needs a free `FRED_API_KEY`).
 - `epu_monthly.csv` (**not shipped**; run `fetch_epu.py`): the US Economic
   Policy Uncertainty index, through the same API. It enters only the EPU
   robustness model (`rob4`).
+- `_fred.py`: the small FRED client the two FRED scripts share.
 - `check_raw.py`: rebuilds each stored series and reports the largest deviation.
 
 The two FRED files are not shipped because the FRED API terms bar storing or
@@ -41,15 +42,27 @@ is not endorsed or certified by the Federal Reserve Bank of St. Louis.
 
 All files cover January 2008 to December 2024 and record their download date.
 
+**Download** (from the package root; the EIA and FRED scripts use only the
+standard library and pandas):
+
+```bash
+uv run --project data/raw --group fetch python data/raw/fetch_pinksheet.py
+uv run --project data/raw python data/raw/fetch_eia_oil.py
+uv run --project data/raw python data/raw/fetch_fred.py
+uv run --project data/raw python data/raw/fetch_epu.py
+```
+
 **Check** (run from the package root):
 
 ```bash
 uv run --project data/raw python data/raw/check_raw.py
 ```
 
-On the copies saved here, `uscpi`, `usipi` and `poil` match exactly, and
-`lng_price` matches to within 0.08 log points. The remaining deviation reflects
-rounding and later revisions of the source data.
+On the author's copies (2026-11-14), `uscpi`, `usipi` and `poil` match exactly,
+and `lng_price` matches to within 0.08 log points. The remaining deviation
+reflects rounding and later revisions of the source data. FRED has since
+revised INDPRO: a download on 2026-12-06 moves `usipi` by up to 1.1 log points,
+while CPI, EPU, the EIA price and the Pink Sheet price were unchanged.
 
 **Not rebuilt here.** The Baltic Dry Index (`bulk_price`) and global economic
 conditions (`gecon`) cannot be redistributed; see `data/restricted/README.md`. The geopolitical risk index

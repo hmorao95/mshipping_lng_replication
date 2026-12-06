@@ -16,10 +16,9 @@ For the same reason the package ships no output that prints these series:
 
 - no `results/*.mat` files (BEAR stores the data inside them);
 - no BEAR `results/*.xlsx` files (their "actual fitted" sheets hold the data);
-- no `figures/fig1.png`, which plots the surcharge series;
-- no `figures/fig2.png`, which plots the model's data;
-- no `tables/table_events.tex`, `table_events_full.tex` or `table_hd_events.tex`,
-  which list surcharge amounts. The script behind `table_events_full.tex`,
+- no `figures/fig2.png` (Figure 6), which plots the model's data;
+- no `tables/table_events.tex`, `table_events_full.tex` or `table_hd_events.tex`
+  (Tables 1, 10 and 5), which list surcharge amounts. The script behind `table_events_full.tex`,
   `gen_table_events_full.m`, is also left out, because it transcribes amounts
   from Bini (2025).
 

@@ -9,7 +9,7 @@ mlock.audit); mlock is the source of truth for the required product set.
 -----------------------------------------------------------------------
 Core
 -----------------------------------------------------------------------
-MATLAB                 R2024a or later (developed/tested on R2024)
+MATLAB                 R2024a or later (developed on R2024a; last tested on R2026a)
 
 -----------------------------------------------------------------------
 Third-party toolboxes  (under toolboxes/, added to path by driver)
@@ -28,7 +28,8 @@ mlock                  0.6.0   mlock-0.6.0
                        Upstream: https://github.com/hmorao95/mlock
 
 -----------------------------------------------------------------------
-MATLAB products required (from mlock.lock.json; verified by mlock.check)
+MATLAB products BEAR calls (found by mlock with BEAR installed; the shipped
+mlock.lock.json is built without BEAR and records MATLAB only)
 -----------------------------------------------------------------------
 Econometrics Toolbox
 Global Optimization Toolbox

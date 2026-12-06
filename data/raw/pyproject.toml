@@ -9,5 +9,9 @@ dependencies = [
     "openpyxl>=3.1",
 ]
 
+[dependency-groups]
+# only for fetch_pinksheet.py; the other fetch scripts use the standard library
+fetch = ["worldbank-commodities==0.8.2"]
+
 [tool.uv]
 package = false
