@@ -5,14 +5,14 @@
     "name": "mlock",
     "version": "0.7.1"
   },
-  "generated": "2026-12-06 10:43:47",
+  "generated": "2026-12-06 10:49:12",
   "matlab": {
     "version": "26.1.0.3346908 (R2026a) Update 5",
     "release": "2026a",
     "arch": "win64"
   },
   "git": {
-    "commit": "d8d527a742731b4d3bab8951dcac3f04b51c9953",
+    "commit": "c9aa14db61ebdf9eb432a3cf75e60aabeed5be55",
     "branch": "main",
     "dirty": true
   },

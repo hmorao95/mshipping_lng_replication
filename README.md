@@ -320,8 +320,12 @@ To gate the package in one call (it PASSes only if contents, the dependency set
 and the environment all match):
 
 ```matlab
-addpath('mlock-0.7.1'); mlock.audit('mlock.lock.json')
+addpath('mlock-0.7.1'); mlock.audit('mlock.lock.json', AllowShadowing=true)
 ```
+
+`AllowShadowing=true` is needed once BEAR is installed: BEAR ships a
+`Contents.m` and its own `mustBeInRange.m`, which share names with core MATLAB
+files, and mlock otherwise stops before analysing a project that shadows them.
 
 The lock must contain **0 external files**; a non-empty `external_files` means
 an unbundled dependency or a polluted path. It stores relative and
