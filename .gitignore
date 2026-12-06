@@ -17,7 +17,6 @@ figures/fig2.png
 
 # Written by fill_restricted.m or from the surcharge series (Bini, 2025): never commit
 data/price_surcharges_index.xlsx
-figures/fig1.png
 tables/table_events.tex
 tables/table_events_full.tex
 tables/table_hd_events.tex

@@ -2,10 +2,10 @@
 
 **Author:** Hugo Morão (ISEG, University of Lisbon)
 
-This package reproduces every figure and table in the paper from a Bayesian VAR
-estimated with the [BEAR toolbox](https://github.com/european-central-bank/BEAR-toolbox).
-One driver, `main_replication.m`, builds the main figures and tables. Scripts for
-the second-round analyses are listed further down.
+This package reproduces the paper's estimated figures and tables from a Bayesian
+VAR estimated with the [BEAR toolbox](https://github.com/european-central-bank/BEAR-toolbox).
+The driver, `main_replication.m`, estimates the models and builds most of them;
+five short scripts build the rest (see "Tables built outside the driver").
 
 **Two kinds of input are not included**, because their owners do not allow
 redistribution. The first is the BEAR toolbox 5.2.2: install the official
@@ -31,8 +31,9 @@ print a restricted series (listed in `data/restricted/README.md`).
 2. Install BEAR 5.2.2 in `toolboxes/BEAR-toolbox` (see `toolboxes/README.md`).
 3. Fill the licensed series (see `data/restricted/README.md`).
 4. Open **`main_replication.m`**, set `replication_mode = true` and run it. It
-   re-estimates the 21 BVARs (hours) and rebuilds `figures/fig1.png` …
-   `figures/fig23.png` and the tables, including the ones not shipped.
+   re-estimates the 21 BVARs (hours), writes the figures to `figures/` and
+   Tables 1, 3, 4 and 6 to `tables/`, including Figure 6 (`fig2.png`) and
+   Table 1, which are not shipped.
 5. Later runs can use `replication_mode = false`, which reloads the estimates
    just written to `results/` and rebuilds the figures in minutes.
 
@@ -56,8 +57,8 @@ transformed series stored in the workbook (for example 100 × log, CPI-deflated)
 
 | Series (column) | Provider | License or terms | Use allowed | Automated download | Raw redistributable | Derived redistributable | Package ships |
 |---|---|---|---|---|---|---|---|
-| Shipping price surcharges (`gscs`, `gscs_nocovid`, sheets `data` and `IV`; `price_surcharges_index.xlsx`) | [Lapo Bini](https://lapobini.github.io/), Bini (2025) | No public license; the paper's vintage was shared privately by the author. A later vintage is public at [lapobini.github.io](https://lapobini.github.io/) (`IV_shock.xlsx`) | Research | n/a | No | No | **No** (columns not included; no Figure 1, no event tables) |
-| Baltic Dry Index (`bulk_price`) | Baltic Exchange | [Data Policy](https://www.balticexchange.com/en/site-services/data-policy.html) (Nov 2025) and [Terms](https://www.balticexchange.com/en/site-services/terms-and-conditions.html) | Paid licence | No (scraping barred) | No | No | **No** (column not included; no Figure 2) |
+| Shipping price surcharges (`gscs`, `gscs_nocovid`, sheets `data` and `IV`; `price_surcharges_index.xlsx`) | [Lapo Bini](https://lapobini.github.io/), Bini (2025) | No public license; the paper's vintage was shared privately by the author. A later vintage is public at [lapobini.github.io](https://lapobini.github.io/) (`IV_shock.xlsx`) | Research | n/a | No | No | **No** (columns not included; no event tables) |
+| Baltic Dry Index (`bulk_price`) | Baltic Exchange | [Data Policy](https://www.balticexchange.com/en/site-services/data-policy.html) (Nov 2025) and [Terms](https://www.balticexchange.com/en/site-services/terms-and-conditions.html) | Paid licence | No (scraping barred) | No | No | **No** (column not included; no Figure 6) |
 | Global economic conditions (`gecon`) | Baumeister, Korobilis and Lee (2022), [datasets page](https://sites.google.com/site/cjsbaumeister/datasets) | No terms found; citation requested | Research, cite | Not stated | Not cleared | Not cleared | **No** (column not included) |
 | Global Supply Chain Pressure Index (`gscpi`) | Federal Reserve Bank of New York | [Terms of Use](https://www.newyorkfed.org/privacy/termsofuse) (updated 2023-06-09) | Commercial and non-commercial | Yes | Yes, under the NY Fed terms | Yes, not attributed to the NY Fed | Yes, **under the NY Fed terms**, not CC BY |
 | Real LNG price, Japan (`lng_price`) | World Bank Commodity Price Data (Pink Sheet) | [CC BY 4.0](https://datacatalog.worldbank.org/search/dataset/0038238/commodity-prices-history-and-projections) | Any | Not addressed | Yes | Yes, changes indicated | Yes (`data/raw/pinksheet_monthly.csv`, stored column) |
@@ -112,10 +113,10 @@ reports how far each stored series is from them.
   bundled; `toolboxes/README.md` gives the release tag and commit. export_fig
   (BSD 3-Clause) and mlock (MIT) are bundled under their own licences.
 - **What else is not shipped.** Outputs that print a restricted series:
-  `fig1.png` (the surcharge series), `fig2.png` (the model's data), and
+  `figures/fig2.png` (Figure 6, the model's data), and
   `tables/table_events.tex`, `table_events_full.tex` and `table_hd_events.tex`
-  (surcharge amounts by month), with `gen_table_events_full.m`, which transcribes
-  those amounts. The package also ships no BEAR `results/*.mat` or
+  (Tables 1, 10 and 5: surcharge amounts by month), with `gen_table_events_full.m`,
+  which transcribes those amounts. The package also ships no BEAR `results/*.mat` or
   `results/*.xlsx` files, because they store the data. The estimation outputs
   that are shipped (responses, decompositions, coefficient summaries) are model
   results and do not reproduce any series.
@@ -149,7 +150,7 @@ mshipping_lng_replication/
 ├── settings/                # 21 BEAR specs, the single source of truth
 │   └── auxiliary/           # specs for Tables 7, 8 and 11 (sign-only draws, 10,000-draw rerun)
 ├── results/                 # BEAR estimation summaries (.txt); .mat files are written here
-├── figures/                 # final outputs, named by build order (fig1..fig23)
+├── figures/                 # final outputs, under the names the paper uses (see the map)
 ├── tables/                  # generated LaTeX tables, which the paper \inputs
 ├── toolboxes/               # export_fig (bundled); install BEAR 5.2.2 here (see its README)
 └── mlock-0.6.0/             # the lockfile tool (+mlock package), VCS stripped
@@ -162,11 +163,12 @@ mshipping_lng_replication/
 
 ## Requirements
 
-- **MATLAB R2024a+** (developed on R2024).
+- **MATLAB R2024a+** (developed on R2024a; last tested on R2026a, 2026-12-05).
 - **BEAR 5.2.2**, installed by you from the ECB's GitHub release (its licence
   does not allow redistribution), and **export_fig**, bundled. Versions are
   pinned in `REQUIREMENTS.txt` and `toolboxes/README.md`.
-- BEAR uses the Statistics/ML and Optimization toolboxes on some paths.
+- MATLAB products BEAR calls: Econometrics, Global Optimization, Optimization,
+  Parallel Computing, and Statistics and Machine Learning toolboxes.
 - Raw-data check (optional): [uv](https://docs.astral.sh/uv/) (`uv run --project data/raw …`).
 
 No internet access is required once BEAR is installed and the licensed series are filled.
@@ -175,38 +177,46 @@ No internet access is required once BEAR is installed and the licensed series ar
 
 ## Figure ↔ code ↔ data map
 
-Every output traces to the code block that builds it, the spec(s) that feed it
-and the `results/*.mat` it reads. The driver builds figures in build order;
-`figures/fig<N>.png` was the paper's Figure N in the first submission. The
-numbering has since changed (see "Figure numbers in the current manuscript"
-below). The full machine-readable manifest is `figure_map.csv`.
+Every estimated figure and table in the manuscript, in manuscript order, with
+the code that builds it and the specifications (`settings/…`; `auxiliary/` is
+`settings/auxiliary/`) whose results it reads. A spec `<tag>` writes
+`results/results_ngas_<tag>.mat`. The PNG names are the ones the paper's
+`\includegraphics` uses, so they do not follow the manuscript numbers.
+`figure_map.csv` holds the same map with the result files, inputs and notes.
+Tables 2 and 9 (sign restrictions, data sources) are typed in the paper.
 
-| Fig | Title | Spec (`settings/…`) | Result (`results/…`) |
-|----:|-------|---------------------|----------------------|
-| 1  | Exogenous price surcharges from shipping disruptions (**not shipped**: plots licensed data) | — (reads `data/price_surcharges_index.xlsx`, written by `fill_restricted.m`) | — |
-| 2  | The data series in the baseline model (**not shipped**: plots licensed data) | `bear_settings_ngas_proxy.m` | `results_ngas_proxy.mat` |
-| 3  | Impulse responses to the shipping disruption shock | `bear_settings_ngas_proxy.m` | `results_ngas_proxy.mat` |
-| 4  | Historical decomposition of LNG prices | `bear_settings_ngas_proxy.m` | `results_ngas_proxy.mat` |
-| 5  | Impulse responses: identification comparison | `…_proxy.m` + `…_chol.m` | `…_proxy.mat` + `…_chol.mat` |
-| 6  | Excluding Covid from the instrument / removing RU–UA war | `…_rob1.m` + `…_rob2.m` | `…_rob1.mat` + `…_rob2.mat` |
-| 7  | Including ETU index (exogenous) | `bear_settings_ngas_rob3.m` | `results_ngas_rob3.mat` |
-| 8  | Including EPU index (exogenous) | `bear_settings_ngas_rob4.m` | `results_ngas_rob4.mat` |
-| 9  | Including cooling-degree days (exogenous) | `bear_settings_ngas_rob5.m` | `results_ngas_rob5.mat` |
-| 10 | BVAR(6) | `bear_settings_ngas_rob6.m` | `results_ngas_rob6.mat` |
-| 11 | BVAR(9) | `bear_settings_ngas_rob7.m` | `results_ngas_rob7.mat` |
-| 12 | Normal-Wishart prior | `bear_settings_ngas_rob8.m` | `results_ngas_rob8.mat` |
-| 13 | Normal-Diffuse prior | `bear_settings_ngas_rob9.m` | `results_ngas_rob9.mat` |
-| 14 | Independent Normal-Wishart prior | `bear_settings_ngas_rob10.m` | `results_ngas_rob10.mat` |
-| 15 | λ₁=2, λ₂=1 | `bear_settings_ngas_rob11.m` | `results_ngas_rob11.mat` |
-| 16 | Hyperparameters by grid search | `bear_settings_ngas_rob12.m` | `results_ngas_rob12.mat` |
-| 17 | Diagonal residual covariance matrix (Minnesota prior 12) | `bear_settings_ngas_rob13.m` | `results_ngas_rob13.mat` |
-| 18 | Without sum-of-coefficients prior | `bear_settings_ngas_rob14.m` | `results_ngas_rob14.mat` |
-| 19 | Without dummy-initial-observation prior | `bear_settings_ngas_rob15.m` | `results_ngas_rob15.mat` |
-| 20 | Linear trend | `bear_settings_ngas_rob16.m` | `results_ngas_rob16.mat` |
-| 21 | Without a constant | `bear_settings_ngas_rob17.m` | `results_ngas_rob17.mat` |
-| 22 | Re-estimated over Feb 2014 – Dec 2024 (subsample) | `bear_settings_ngas_2014.m` | `results_ngas_2014.mat` |
-| 23 | Alternative variable ordering (standard vs reordered Cholesky) | `…_chol.m` + `…_chol2.m` | `…_chol.mat` + `…_chol2.mat` |
-| Table | FEVD | `bear_settings_ngas_proxy.m` | `results_ngas_proxy.mat` |
+| Manuscript | Content | Output | Code | Specs |
+|---|---|---|---|---|
+| Table 1 (**not shipped**) | Major disruption events in the surcharge series | `tables/table_events.tex` | `main_replication.m:401` | — |
+| Figure 3 | Impulse responses to the shipping disruption shock | `figures/fig3.png` | `main_replication.m:482` | `proxy` |
+| Table 3 | Forecast error variance decomposition | `tables/table_fevd.tex` | `main_replication.m:246` | `proxy` |
+| Table 4 | Shipping disruption shock: contribution to the 2020-2022 price surge | `tables/table_hd.tex` | `main_replication.m:444` | `proxy` |
+| Table 5 (**not shipped**) and Figure 4 | Event-level historical decomposition of the LNG price | `tables/table_hd_events.tex`, `figures/fig_hd_events.pdf` | `hd_events.m`, `table_hd_events.m` | `proxy` |
+| Table 6 | Robustness summary: LNG price response at h = 36 | `tables/table_rob_summary.tex` | `main_replication.m:317` | all specs |
+| Table 7 | What the instrument adds: pandemic events and the pre-war sample | `tables/table_joint.tex` | `table_joint.m` | `auxiliary/prewarsign`, `auxiliary/proxysign` |
+| Table 8 and Figure 5 | US consumer prices across specifications | `tables/table_cpi_specs.tex`, `figures/fig_cpi_specs.pdf` | `table_cpi_specs.m` | `proxy`, `rob1`, `rob2`, `auxiliary/prewarsign`, `auxiliary/proxysign` |
+| Figure 6 (**not shipped**) | The data series in the baseline model | `figures/fig2.png` | `main_replication.m:214` | `proxy` |
+| Table 10 (**not in this package**) | The surcharge instrument, month by month | `tables/table_events_full.tex` | — | — |
+| Table 11 and Figure 7 | Posterior simulation diagnostics | `tables/table_convergence.tex`, `figures/fig_convergence.pdf` | `table_convergence.m` | `proxy`, `auxiliary/proxy10k` |
+| Figure 8 | Impulse responses: identification strategy comparison | `figures/fig5.png` | `main_replication.m:529` | `proxy`, `chol` |
+| Figure 9 | Covid-related surcharges purged from the instrument and pre-2022 sample | `figures/fig6.png` | `main_replication.m:593` | `rob1`, `rob2` |
+| Figure 10 | Re-estimated over February 2014 to December 2024 | `figures/fig22.png` | `main_replication.m:1597` | `2014` |
+| Figure 11 | Alternative variable ordering (standard vs reordered Cholesky) | `figures/fig23.png` | `main_replication.m:1661` | `chol`, `chol2` |
+| Figure 12 | Model including ETU index as exogenous variable | `figures/fig7.png` | `main_replication.m:660` | `rob3` |
+| Figure 13 | Model including EPU index as exogenous variable | `figures/fig8.png` | `main_replication.m:723` | `rob4` |
+| Figure 14 | Model including cooling-degree days as exogenous variable | `figures/fig9.png` | `main_replication.m:786` | `rob5` |
+| Figure 15 | Results from a BVAR(6) | `figures/fig10.png` | `main_replication.m:849` | `rob6` |
+| Figure 16 | Results from a BVAR(9) | `figures/fig11.png` | `main_replication.m:911` | `rob7` |
+| Figure 17 | BVAR with Normal-Wishart prior | `figures/fig12.png` | `main_replication.m:974` | `rob8` |
+| Figure 18 | BVAR with Normal-Diffuse prior | `figures/fig13.png` | `main_replication.m:1036` | `rob9` |
+| Figure 19 | BVAR with Independent Normal-Wishart prior | `figures/fig14.png` | `main_replication.m:1098` | `rob10` |
+| Figure 20 | BVAR with lambda1=2 and lambda2=1 | `figures/fig15.png` | `main_replication.m:1163` | `rob11` |
+| Figure 21 | BVAR with hyperparameters optimized by grid search | `figures/fig16.png` | `main_replication.m:1225` | `rob12` |
+| Figure 22 | BVAR with the residual covariance fixed at its diagonal | `figures/fig17.png` | `main_replication.m:1288` | `rob13` |
+| Figure 23 | BVAR without sum-of-coefficients prior | `figures/fig18.png` | `main_replication.m:1351` | `rob14` |
+| Figure 24 | BVAR without dummy initial observation prior | `figures/fig19.png` | `main_replication.m:1413` | `rob15` |
+| Figure 25 | BVAR with a linear trend | `figures/fig20.png` | `main_replication.m:1475` | `rob16` |
+| Figure 26 | BVAR without a constant | `figures/fig21.png` | `main_replication.m:1536` | `rob17` |
 
 All models share one IRF horizon, and the sign-restricted models share one
 7-variable panel. The driver asserts this (the "consistency guard") right after
@@ -214,12 +224,7 @@ loading, so a mixed-vintage `results/` fails with a plain-English message
 rather than a cryptic error. (The Cholesky specs `chol`/`chol2` order the
 surcharge series first, giving them an 8-variable vector.)
 
-> **A few section headers in the driver are historical labels** (e.g. the
-> block that builds Fig 9 is titled "4 lags" but the spec adds cooling-degree
-> days; Fig 15's block says "VAR-OLS"). The paper title and the spec are what
-> each figure actually shows; see the `notes` column of `figure_map.csv`.
-
-### Covid robustness (Figure 6)
+### Covid robustness (Figure 9)
 
 For rob1 the Covid robustness **purges the pandemic from the instrument**. The
 correlation instrument is `gscs_nocovid` (the surcharge series with the
@@ -227,10 +232,10 @@ Covid-period events zeroed, in the `data_ngas.xlsx` `IV` sheet), and no Covid
 dummy is added. This re-identifies the shock so
 it cannot load on the pandemic period by construction.
 
-### Alternative variable ordering (Figure 23)
+### Alternative variable ordering (Figure 11)
 
 `bear_settings_ngas_chol2` is a Cholesky spec with the endogenous variables
-**reordered** (US CPI and US IPI moved up, right after GSCPI). Figure 23 overlays
+**reordered** (US CPI and US IPI moved up, right after GSCPI). Figure 11 (`fig23.png`) overlays
 `chol` (standard order) and `chol2` (reordered) under Cholesky identification,
 because the baseline sign+correlation scheme is ordering-invariant. Because
 `chol2` reorders the vector, each panel pulls a different IRF row
@@ -267,9 +272,9 @@ manuscript.
 **Run order:** `main_replication` with `replication_mode = true`, then the
 `run_*.m` estimations, then the post-estimation scripts, each with
 `matlab -batch "<name>"`: `table_convergence`, `table_joint`,
-`table_cpi_specs`, `hd_events`, `table_hd_events`. `check_requirements` reports which inputs are present. The
-month-by-month instrument table of the appendix (Table 10) transcribes Bini
-(2025) and is not part of this package.
+`table_cpi_specs`, `hd_events`, `table_hd_events`. `check_requirements`
+reports which inputs are present. The month-by-month instrument table of the
+appendix (Table 10) transcribes Bini (2025) and is not part of this package.
 
 **Why the joint specification is filtered, not estimated.** Imposing the
 Covid-purged instrument and the pre-war sample together accepts almost no
@@ -294,14 +299,7 @@ scripts that download them and a check that rebuilds the stored series; see its
 README. The oil price is the real imported refiners' acquisition cost (EIA),
 not WTI.
 
-**Figure numbers in the current manuscript.** The PNG numbering follows the
-driver's build order. In the manuscript, `fig3` is Figure 3, `fig2` is
-Figure 6, `fig5` is Figure 8, `fig6` is Figure 9, `fig22` is Figure 10, `fig23`
-is Figure 11 and `fig7`…`fig21` are Figures 12–26 in the same order. `fig1`
-and `fig4` are no longer used.
-
 ---
-
 
 ## Integrity lock (mlock)
 

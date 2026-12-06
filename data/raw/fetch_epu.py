@@ -7,25 +7,23 @@ Writes data/raw/epu_monthly.csv, January 2008 to December 2024:
 Kept apart from fetch_fred.py so that refreshing EPU does not re-download the
 revised INDPRO vintage that fred_monthly.csv records.
 
-Uses the fred-api wrapper (https://github.com/hmorao95/fred-api), which reads a
-free FRED API key from FRED_API_KEY. Run from a clone of the wrapper:
+Needs a free FRED API key in FRED_API_KEY. Run from the package root:
 
-    uv run --project <path-to-fred-api> python data/raw/fetch_epu.py
+    uv run --project data/raw python data/raw/fetch_epu.py
 """
 
 from datetime import date
 from pathlib import Path
 
-from pyfred import FredClient
+import pandas as pd
+
+from _fred import observations
 
 SERIES = {"USEPUINDXM": "epu"}
 
 out = Path(__file__).with_name("epu_monthly.csv")
-df = FredClient().observations(list(SERIES), start="2008-01", end="2024-12")
-wide = df.pivot(index="date", columns="series_id", values="value")[list(SERIES)]
-wide.columns = list(SERIES.values())
+wide = pd.DataFrame({name: observations(sid) for sid, name in SERIES.items()})
 assert len(wide) == 204 and wide.notna().all().all(), f"{len(wide)} months"
-wide.index = [f"{d.year}m{d.month}" for d in wide.index]
 wide.index.name = "date"
 with out.open("w", encoding="utf-8", newline="") as f:
     f.write(f"# FRED, downloaded {date.today():%Y-%m-%d}\n")

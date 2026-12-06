@@ -3,10 +3,10 @@
 Writes data/raw/pinksheet_monthly.csv: nominal monthly prices, January 2008 to
 December 2024, in the World Bank's units.
 
-Uses the worldbank-commodities wrapper (https://github.com/hmorao95/worldbank-commodities-api).
-No API key is needed. Run from a clone of the wrapper:
+Uses the worldbank-commodities package (https://pypi.org/project/worldbank-commodities/).
+No API key is needed. Run from the package root:
 
-    uv run --project <path-to-worldbank-commodities-api> python data/raw/fetch_pinksheet.py
+    uv run --project data/raw --group fetch python data/raw/fetch_pinksheet.py
 
 The Pink Sheet is revised from time to time, so a later download can differ
 slightly from the copy saved here (downloaded on the date in the file's header).

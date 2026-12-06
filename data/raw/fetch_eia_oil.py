@@ -4,36 +4,46 @@ Writes data/raw/eia_oil_monthly.csv: nominal monthly prices in dollars per barre
 January 2008 to December 2024:
   rac_imported   U.S. crude oil imported acquisition cost by refiners  (R1300____3)
 
-Uses the eia-api wrapper (https://github.com/hmorao95/eia-api), which reads a free
-EIA API key from EIA_API_KEY. Run from a clone of the wrapper:
+Calls the EIA API v2 directly (standard library). Needs a free EIA API key in
+EIA_API_KEY (https://www.eia.gov/opendata/register.php). Run from the package root:
 
-    uv run --project <path-to-eia-api> python data/raw/fetch_eia_oil.py
+    uv run --project data/raw python data/raw/fetch_eia_oil.py
 
 EIA revises recent months, so a later download can differ slightly from the copy
 saved here (downloaded on the date in the file's header).
 """
 
+import json
+import os
+import urllib.parse
+import urllib.request
 from datetime import date
 from pathlib import Path
 
 import pandas as pd
-from eia_api import EIA
 
+API = "https://api.eia.gov/v2/{route}/data/"
 SERIES = {
     ("petroleum/pri/rac2", "R1300____3"): "rac_imported",
 }
 
+key = os.environ.get("EIA_API_KEY")
+if not key:
+    raise SystemExit("Set EIA_API_KEY to a free EIA API key: https://www.eia.gov/opendata/register.php")
+
 out = Path(__file__).with_name("eia_oil_monthly.csv")
-eia = EIA()
 cols = {}
 for (route, series), name in SERIES.items():
-    df = eia.get_data(route, data="value", facets={"series": series},
-                      frequency="monthly", start="2008-01", end="2024-12")
-    s = df.set_index(pd.PeriodIndex(df["period"], freq="M"))["value"].astype(float).sort_index()
+    query = urllib.parse.urlencode({
+        "api_key": key, "frequency": "monthly", "data[0]": "value", "facets[series][]": series,
+        "start": "2008-01", "end": "2024-12", "sort[0][column]": "period", "sort[0][direction]": "asc",
+    })
+    with urllib.request.urlopen(f"{API.format(route=route)}?{query}", timeout=60) as response:
+        rows = json.load(response)["response"]["data"]
+    s = pd.Series({f"{int(r['period'][:4])}m{int(r['period'][5:7])}": float(r["value"]) for r in rows})
     assert len(s) == 204, f"{series}: {len(s)} months"
     cols[name] = s
 wide = pd.DataFrame(cols)
-wide.index = [f"{p.year}m{p.month}" for p in wide.index]
 wide.index.name = "date"
 with out.open("w", encoding="utf-8", newline="") as f:
     f.write(f"# EIA crude oil prices, nominal monthly, $/bbl, downloaded {date.today():%Y-%m-%d}\n")

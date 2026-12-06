@@ -78,11 +78,11 @@ end
 % Estimation specs, in the order the paper presents their outputs. Each
 % entry is {settings-function, results-tag}. One spec per BVAR; the tag
 % must match s.results_sub inside the settings file (results_ngas_<tag>).
-%   proxy  - baseline (sign + IV, Figs 2-5, FEVD table)
-%   chol   - Cholesky/IV comparison (Fig 5)
+%   proxy  - baseline (sign + correlation; fig2, fig3, fig5, Tables 3 and 4)
+%   chol   - Cholesky comparison (fig5, fig23)
 %   chol2  - Cholesky with REORDERED variables (uscpi/usipi moved up); the
-%            alternative-ordering robustness (Fig 23, chol vs chol2 overlay).
-%   2014   - re-estimate on 2014-2024 subsample (Fig 22, appendix robustness)
+%            alternative-ordering robustness (fig23, chol vs chol2 overlay).
+%   2014   - re-estimate on 2014-2024 subsample (fig22)
 %   rob1  Covid excl. from IV (gscs_nocovid)   rob2  drop RU-UA war
 %   rob3  +ETU  rob4  +EPU
 %   rob5  +cooling-deg days rob6  BVAR(6)   rob7  BVAR(9)   rob8  NW prior
@@ -208,124 +208,10 @@ irf_estimates_rob15 = data_rob15.irf_estimates;
 irf_estimates_rob16 = data_rob16.irf_estimates;
 irf_estimates_rob17 = data_rob17.irf_estimates;
 
-%% %%%%%%%%%%%%%%%%%%%%%%%%%%% Plot price_surchages plot %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-filename = fullfile(dataDir,'price_surcharges_index.xlsx');
-sheetname = 'index';
+% Figure handles in build order; exported at the end under the names in figNames.
+f = gobjects(0);
 
-% Read the data from the file into a table
-T = readtable(filename, 'Sheet', sheetname);
-
-% Convert the date column to MATLAB datenum
-T.date = datenum(strrep(T.date, 'm', '-'), 'yyyy-mm');
-
-% Convert the table to an array
-Tarray = table2array(T);
-
-% Event dates
-highlight_dates = {
-    '2014m8';
-    '2015m5';
-    '2015m9';
-    '2016m8';
-    '2016m10';
-    '2017m3';
-    '2017m8';
-    '2018m1';
-    '2018m6';
-    '2018m10';
-    '2018m12';
-    '2019m6';
-    '2019m8';
-    '2020m2';
-    '2020m3';
-    '2020m10';
-    '2020m12';
-    '2021m3';
-    '2021m6';
-    '2021m8';
-    '2021m12';
-    '2022m4';
-    '2022m9';
-    '2022m12';
-    '2023m6';
-    '2023m9';
-    '2024m1';
-    '2024m11';
-};
-
-% Event descriptions
-highlight_texts = {
-    {'Oman'; 'congestion'};
-    {'Saudi intervention'; ''; ''};
-    {''; 'War Yemen'};
-    {'Kuwait'; 'disruptions'};
-    {''; ''};
-    {'Spain'; 'strike'};
-    {'Kuwait'; 'disruptions'};
-    {'Battle of'; 'Aden'};
-    {'Myanmar'; 'congestion'};
-    {'Portugal'; 'strike'};
-    {'Yemen'; 'conflict'};
-    {'Infrastructure improvements'; 'Shuwaikh'};
-    {'Hormuz'; 'attack'};
-    {'France'; 'strikes'};
-    {'Manila'; 'congestion'};
-    {'Felixstowe'; 'congestion'};
-    {'Pandemic'; 'protocols'};
-    {'Sri Lanka'; 'congestion'};
-    {'Suez'; 'blockage'};
-    {'China'; 'lockdown'};
-    {'LA'; 'congestion'};
-    {'Black Sea'; 'blockade'};
-    {'North Europe'; 'strikes'};
-    {'Fire Panama'; 'canal'};
-    {'Panama'; 'drought'};
-    {'Iskenderun'; 'congestion'};
-    {'Red Sea'; 'piracy'}
-    {'Canada'; 'low water'}
-};
-
-% Convert the dates to numerical format
-highlight_dates_num = datenum(strrep(highlight_dates,'m','-'),'yyyy-mm');
-
-% Get screen size
-screenSize = get(0, 'ScreenSize');
-
-% Create figure
-
-f(1) = figure('Position',screenSize,'PaperPositionMode','Auto','DefaultAxesFontSize',13);
-hold on
-grid on
-box on
-x_vect = Tarray(1:end,1);
-plot(x_vect,Tarray(1:end,2),'-', 'Color', [0, 0.4470, 0.7410], 'LineWidth', 2.5);
-
-% Loop through each date
-for i = 1:length(highlight_dates)
-    % Get the corresponding y-value from the data
-    y_loc = interp1(x_vect, Tarray(1:end,2), highlight_dates_num(i), 'linear', 'extrap');
-    
-    % Add a fully filled red dot at the specified location
-    plot(highlight_dates_num(i), y_loc, 'ro', 'MarkerFaceColor', 'r');
-    
-    % Add the corresponding text at the specified location in black
-    text(highlight_dates_num(i), y_loc+4, highlight_texts{i}, 'Color', 'black', 'FontSize', 10);
-end
-
-%xticks([732313 734139 735965 737791])
-xticks(datenum(2014:1:2024, 1, 1));
-xticklabels(arrayfun(@(year) num2str(year), 2014:1:2024, 'UniformOutput', false));
-xlim([round(min(x_vect)) round(max(x_vect))])
-
-ylabel('Price surcharge in \$ ','interpreter','latex');
-title('Shipping disruptions','interpreter','latex');
-
-% Add grid and legend
-grid on
-box on
-hold off
-
-%% Global data
+%% fig2: data series in the baseline model (not shipped: plots licensed data)
 f(length(f)+1) = figure('Position',[100 100 1000 500],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -357,7 +243,7 @@ for index = 1:7
 
 end
 
-%% FEVD table 
+%% Table 3: forecast error variance decomposition
 values = char(join(data_proxy.endo,2));
 
 for rrr = 1:data_proxy.n       % loops over rows i.e. variables
@@ -396,12 +282,12 @@ new_table_fevd{8,1} = num2str(36);
 disp(['Shipping price surcharge shock explains'])
 disp(char(join(table_fevd)))
 
-%% Write the FEVD table as LaTeX for the paper to \input (reproducible Table 2).
+%% Write the FEVD table as LaTeX for the paper to \input (Table 3).
 % Reproduces the paper's forecast-error-variance-decomposition table: the
 % shipping disruption shock's posterior-median share (percent) of each
 % variable's FEV at h = 1, 12, 24, 36. Regenerated on every run, so a
 % re-estimation (e.g. after changing the sign-restriction set) updates the
-% paper's Table 2 automatically -- no hand-typed numbers.
+% paper's Table 3 automatically -- no hand-typed numbers.
 if ~isfolder(tablesDir); mkdir(tablesDir); end
 fevdVarNames = {'GSCPI','Bulk','Oil','LNG','GECON','USCPI','USIPI'};
 fevdShock = 1;  % identified shipping disruption shock (column 1)
@@ -428,7 +314,7 @@ fprintf(fid,'\\end{tablenotes}\n\\end{threeparttable}\n\\label{tab:fevd}\n\\end{
 fclose(fid);
 fprintf('Wrote FEVD table: %s\n', fevdFile);
 
-%% Write the robustness summary table as LaTeX for the paper to \input.
+%% Table 6: write the robustness summary table as LaTeX for the paper to \input.
 % Posterior-median LNG price response at month 36 for each specification,
 % normalized to a one s.d. GSCPI shock (value divided by the variable-1 median
 % at h = 1), matching the driver's IRF figures. The internal-instruments
@@ -512,7 +398,7 @@ fprintf(fid,'\\end{tablenotes}\n\\end{threeparttable}\n\\label{tab:rob_summary}\
 fclose(fid);
 fprintf('Wrote robustness summary table: %s\n', robFile);
 
-%% Write the major-events table as LaTeX for the paper to \input.
+%% Table 1: write the major-events table as LaTeX (not shipped: lists surcharge amounts).
 % The ten documented surcharge events (the workbook's event timeline plus the
 % 2019 Gulf-of-Oman episode from Section 2), each paired with its monthly
 % surcharge magnitude read from data/price_surcharges_index.xlsx.
@@ -555,7 +441,7 @@ fprintf(fid,'\\end{tablenotes}\n\\end{threeparttable}\n\\end{table}\n');
 fclose(fid);
 fprintf('Wrote events table: %s\n', evFile);
 
-%% Write the historical-decomposition contribution table (replaces the LNG HD figure).
+%% Table 4: write the historical-decomposition contribution table.
 % Shipping disruption shock's cumulative contribution (log points, 100*log) to
 % each price over the 2020--2022 surge, from the baseline historical decomposition,
 % with the share of the observed increase it explains. Shock = contributor 1,
@@ -593,7 +479,7 @@ fprintf(fid,'\\end{tablenotes}\n\\end{threeparttable}\n\\end{table}\n');
 fclose(fid);
 fprintf('Wrote HD contribution table: %s\n', hdFile);
 
-%% %%%%%%%%%%%%%%%%%%%%%%%%%%% irf_estimates model %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig3: impulse responses to the shipping disruption shock
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -640,218 +526,7 @@ for index = 1:7
    end
 end
 
-% 
-%% hd_estimates output prices %%%
-contributors = data_proxy.n + 1 + length(data_proxy.exo) + 1; % endog vari + constant + exog var + initial conditions 
-
-if data_proxy.IRFt==1||data_proxy.IRFt==2||data_proxy.IRFt==3
-    identified=data_proxy.n; % fully identified
-    labels=data_proxy.endo; % simply use the name of the endogenous variables as labels
-elseif data_proxy.IRFt==4 || data_proxy.IRFt==6 %if the model is identified by sign restrictions or sign restrictions (+ IV)
-    identified=size(data_proxy.strctident.signreslabels_shocks,1); % count the labels provided in the sign res sheet (+ IV)
-    labels=data_proxy.strctident.signreslabels_shocks; % signreslabels, only identified shocks
-    %labels=strctident.signreslabels; % signreslabels
-elseif data_proxy.IRFt==5
-    identified=1; % one IV shock
-    %labels=endo; % simply use the name of the endogenous variables as labels
-    labels=strcat('IV Shock (',strctident.Instrument,')'); % one label for the IV shock
-end
-
-hd_estimates_full = data_proxy.hd_estimates; %rename the estimates that include the lower and upper bound for plotting purposes
-clear hd_estimates
-for ii=1:data_proxy.n
-    for jj=1:length(hd_estimates_full)
-        hd_estimates{jj,ii}(1,:) = hd_estimates_full{jj,ii}(2,:);
-    end
-end
-
-% plotting phase
-if data_proxy.HD==1
-    %first get the contributions for fully identified models and plot them
-    if identified==data_proxy.n
-        if data_proxy.HDall==1 %if we want to plot all contributions
-            % the actual value for each variable is given by Y
-            Tobeexplained=data_proxy.Y';
-            % loop over all contributors for all endogenous variable
-        else %if we only want to plot the contributions of the shocks
-            for ii=1:data_proxy.n
-                Tobeexplained(ii,:)=hd_estimates{contributors+2,ii};
-            end
-        end
-    else % for partially identified models
-        for ii=1:data_proxy.n
-            Unexplained(ii,:) = hd_estimates{contributors+1,ii};
-        end
-        if data_proxy.HDall==1 %if we want to plot all contributions
-            % the actual value for each variable is given by Y
-            Tobeexplained=data_proxy.Y';
-        else
-            for ii=1:data_proxy.n
-                Tobeexplained(ii,:) = hd_estimates{contributors+2,ii};
-            end
-        end
-    end
-end
-
-    toplot=zeros(contributors,1);
-    nContrib=identified;
-    for ii=1:contributors
-        if ii<=identified
-            toplot(ii,1)=1;
-        end
-        if data_proxy.HDall==1
-            if ii>data_proxy.n
-                toplot(ii,1)=1;
-                nContrib=contributors; %expand the number of contributors in case HDall, where we plot initial values, constant...
-            end
-        end
-    end
-
- toplot=zeros(contributors,1);
- nContrib=identified;
-for ii=1:contributors
- if ii<=identified
-  toplot(ii,1)=1;
- end
- if data_proxy.HDall==1
-  if ii>data_proxy.n
-   toplot(ii,1)=1;
-   nContrib=contributors; %expand the number of contributors in case HDall, where we plot initial values, constant...
-  end
- end
-end
-
-for ii=1:data_proxy.n
-  plothere=1;
-  toplot=zeros(contributors,1);
-  nContrib=identified;
-for ii=1:contributors
-  if ii<=identified
-   toplot(ii,1)=1; 
-  end
- end
-end
-
-for ii=1:data_proxy.n
- for jj=1:nContrib
-   if toplot(jj,1)==1
-    contributions(:,plothere)=hd_estimates{jj,ii};
-    plothere=plothere+1;
-  end
- end
-end
-
-%% Historical decomposition
-f(length(f)+1) = figure('Position',[100 100 900 300],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
-
-indices = [4];
-for index = indices
-subplot(1,1,find(indices==index))
- hold on
- grid on
- box on
-  % extract data from hd_estimates
-   data_extract = hd_estimates_full{1,index};
-  % create x vector
-   x_vect = data_proxy.decimaldates1;
-  % plot mean value
-   h1 = plot(x_vect,Tobeexplained(index,:),'k','LineWidth',2);
-   h2 = bar(x_vect,data_extract(2,:));
-
-  % define xlims
-   xlim([2023 max(x_vect)])
-  % plot line y==0
-   pylims=get(gca,'ylim');
-  if~ismember(0,pylims)&&~(pylims(1)>0||pylims(2)<0)
-   l1=line(get(gca,'xlim'),[0 0],'Color','k','LineStyle','--');
-   uistack(l1,'bottom');
-  end
-  % add title and ylabel
-   tl=ylabel('\% dev.');
-   set(tl,'Interpreter','latex');
-   title(varNames_paper1{1,index+1});
-end
-
-% %% ROBUSTNESS Alternative ordering %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% % Variable names in each model's ordering
-% varNames_model2 = {'Supply chain shock','Supply chain pressure','World industrial production','Critical materials','Coal/Gas price ratio','Oil price','Crude oil stocks','US CPI'};
-% varNames_model1 = {'Supply chain shock','Supply chain pressure','World industrial production','US CPI','Oil price','Critical materials','Coal/Gas price ratio','Crude oil stocks'};
-% 
-% % Desired display order (same as model1)
-% varNames_paper = {'Supply chain shock','Supply chain pressure','World industrial production','US CPI','Oil price','Critical materials','Coal/Gas price ratio','Crude oil stocks'};
-% 
-% % Create mapping: for each variable in varNames_paper, find its position in model2
-% reorder_idx = zeros(1, length(varNames_paper));
-% for i = 1:length(varNames_paper)
-%     reorder_idx(i) = find(strcmp(varNames_model2, varNames_paper{i}));
-% end
-% 
-% f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
-% 
-% for index = 1:7
-%     subplot(2,4,index)
-%     hold on
-%     grid on
-%     box on
-% 
-%     % Extract data from irf_estimates (model 1 - already in correct order)
-%     data_extract = irf_estimates{index,1};
-% 
-%     % Extract data from irf_estimates_order (model 2 - needs reordering)
-%     index_reordered = reorder_idx(index);
-%     data_extract_order = irf_estimates_order{index_reordered,1};
-% 
-%     % Extract reference for normalization
-%     ref_value = irf_estimates{1,1}(2,1);
-%     ref_value_order = irf_estimates_order{1,1}(2,1);
-% 
-%     % Normalize values
-%     shock_size = 1;
-%     norm_data_extract = shock_size*data_extract./ref_value;
-%     norm_data_extract_order = shock_size*data_extract_order./ref_value_order;
-% 
-%     % Create x vector
-%     x_vect = 1:data_chol.IRFperiods;
-% 
-%     % Plot mean value
-%     p = plot(x_vect,norm_data_extract(2,:),'k-','LineWidth',2);
-%     p = plot(x_vect,norm_data_extract_order(2,:),'g-','LineWidth',2);
-%     title(varNames_paper{index});
-% 
-%     % Plot upper/lower area for model 1
-%     px = [x_vect'; flipud(x_vect')];
-%     py = [norm_data_extract(3,:)'; flipud(norm_data_extract(1,:)')];
-%     patch(px,py,1,'FaceColor',[0 0.5 1.0],'EdgeColor','none','facealpha',.4);
-% 
-%     % Plot confidence interval lines for model 2
-%     p = plot(x_vect,norm_data_extract_order(1,:),'g--','LineWidth',1);
-%     p = plot(x_vect,norm_data_extract_order(3,:),'g--','LineWidth',1);
-% 
-%     % Add y-axis label
-%     tl = ylabel('\%');
-%     set(tl, 'Interpreter', 'latex');
-% 
-%     % Define xlims
-%     xlim([min(x_vect) max(x_vect)])
-% 
-%     % Plot line y==0
-%     pylims = get(gca,'ylim');
-%     if ~ismember(0,pylims) && ~(pylims(1)>0 || pylims(2)<0)
-%         l1 = line(get(gca,'xlim'),[0 0],'Color','k','LineStyle','--');
-%         set(l1,'HandleVisibility','off');
-%         uistack(l1,'bottom');
-%     end
-% 
-%     switch index
-%         case {6}
-%             leg = legend('Main','Alt ordering','Location','best');
-%             set(leg,'Interpreter','latex');
-%         otherwise
-%             % no xlabel
-%     end
-% end
-
-%% Additional IV vs Sign+Correlation restrictions%% Additional IV vs Sign+Correlation restrictions
+%% fig5: identification comparison, sign + correlation restrictions vs Cholesky
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 for index = 1:7
     subplot(2,4,index)
@@ -915,7 +590,7 @@ for index = 1:7
     end
 end
 
-%% ROBUSTNESS 1 covid / war CRISIS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig6: ROBUSTNESS 1-2 - Covid purged from the instrument; sample before the war
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -982,7 +657,7 @@ for index = 1:7
    end
 end
 
-%% ROBUSTNESS 3 - ETU %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig7: ROBUSTNESS 3 - ETU index as exogenous variable
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1045,7 +720,7 @@ for index = 1:7
 
 end
 
-%% ROBUSTNESS 4 - EPU  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig8: ROBUSTNESS 4 - EPU index as exogenous variable
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1108,7 +783,7 @@ for index = 1:7
    end
 end
 
-%% ROBUSTNESS 5 - 4 lags %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig9: ROBUSTNESS 5 - cooling-degree days as exogenous variable
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1171,7 +846,7 @@ for index = 1:7
 
 end
 
-%% ROBUSTNESS 6 - 6 LAGS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig10: ROBUSTNESS 6 - BVAR(6)
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1233,7 +908,7 @@ for index = 1:7
    end
 end
 
-%% ROBUSTNESS 7 - 9 LAGS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig11: ROBUSTNESS 7 - BVAR(9)
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1296,7 +971,7 @@ for index = 1:7
 end
 
 
-%% ROBUSTNESS 8 - NW prior %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig12: ROBUSTNESS 8 - Normal-Wishart prior
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1358,7 +1033,7 @@ for index = 1:7
    end
 end
 
-%% ROBUSTNESS 9 - ND prior %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig13: ROBUSTNESS 9 - Normal-Diffuse prior
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1420,7 +1095,7 @@ for index = 1:7
    end
 end
 
-%% ROBUSTNESS 10 - INW prior %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig14: ROBUSTNESS 10 - Independent Normal-Wishart prior
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1485,7 +1160,7 @@ for index = 1:7
 end
 
 
-%% ROBUSTNESS 11 - VAR-OLS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig15: ROBUSTNESS 11 - lambda1 = 2, lambda2 = 1
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1547,7 +1222,7 @@ for index = 1:7
 
 end
 
-%% ROBUSTNESS 12 - Hyper %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig16: ROBUSTNESS 12 - hyperparameters by grid search
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1610,7 +1285,7 @@ for index = 1:7
 
 end
 
-%% ROBUSTNESS 13 - Diag Minnesota %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig17: ROBUSTNESS 13 - diagonal residual covariance (Minnesota prior 12)
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1673,7 +1348,7 @@ for index = 1:7
 
 end
 
-%% ROBUSTNESS 14 - SoC prior %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig18: ROBUSTNESS 14 - without sum-of-coefficients prior
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1735,7 +1410,7 @@ for index = 1:7
 
 end
 
-%% ROBUSTNESS 15 - Coint %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig19: ROBUSTNESS 15 - without dummy-initial-observation prior
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1797,7 +1472,7 @@ for index = 1:7
 
 end
 
-%% ROBUSTNESS Trend %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig20: ROBUSTNESS 16 - linear trend
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1858,7 +1533,7 @@ for index = 1:7
     end
 end
 
-%% ROBUSTNESS 17 - No CONS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fig21: ROBUSTNESS 17 - without a constant
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
 for index = 1:7
@@ -1919,8 +1594,8 @@ for index = 1:7
    end
 end
 
-%% ROBUSTNESS 2014-2024 subsample %%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Fig 22 (appendix): re-estimate the model over Feb 2014 - Dec 2024, the
+%% fig22: ROBUSTNESS - 2014-2024 subsample
+% Re-estimate the model over Feb 2014 - Dec 2024, the
 % window in which the surcharge series is non-zero, overlaid on the
 % 2008-2024 baseline.
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
@@ -1983,8 +1658,8 @@ for index = 1:7
    end
 end
 
-%% ROBUSTNESS alternative variable ordering (chol vs chol2) %%%%%%%%%%%%%%%
-% Fig 23 (appendix): does the VAR variable ordering matter? Compare the
+%% fig23: ROBUSTNESS - alternative variable ordering (chol vs chol2)
+% Does the VAR variable ordering matter? Compare the
 % standard Cholesky ordering (chol) against a reordered Cholesky (chol2)
 % that moves US CPI and US IPI up, right after GSCPI. The
 % baseline sign+correlation identification is ordering-invariant, so the
@@ -2056,8 +1731,10 @@ end
 
 %% % Export %%%%
 % source https://github.com/ojwoodford/export_fig
-% The figures are built in paper order, so figures/fig<N>.png IS the
-% paper's Figure N (fig1..fig23). No remap needed.
+% File names are the ones the paper's \includegraphics uses; the manuscript
+% figure numbers are listed in figure_map.csv and the README.
+figNames = [{'fig2','fig3','fig5'}, arrayfun(@(k) sprintf('fig%d',k), 6:23, 'UniformOutput', false)];
+assert(numel(f) == numel(figNames), 'Built %d figures, expected %d.', numel(f), numel(figNames));
 disp('Export figure to png');
 if ~isfolder(figDir)
     mkdir(figDir)
@@ -2067,7 +1744,7 @@ for ind = 1:length(f)
     figure(f(ind))   % select by handle, not position: in replication_mode=true
                      % BEAR opens its own diagnostic figures during estimation,
                      % so figure(ind) would export the wrong plot.
-    export_fig(fullfile(figDir, sprintf('fig%d.png', ind)), '-transparent', '-r300');
+    export_fig(fullfile(figDir, [figNames{ind} '.png']), '-transparent', '-r300');
 end
 
 %% Integrity lock (mlock).

@@ -5,14 +5,14 @@
     "name": "mlock",
     "version": "0.6.0"
   },
-  "generated": "2026-12-06 01:17:50",
+  "generated": "2026-12-06 09:22:07",
   "matlab": {
     "version": "26.1.0.3346908 (R2026a) Update 5",
     "release": "2026a",
     "arch": "win64"
   },
   "git": {
-    "commit": "95770940c4574dcc394a4274b22c89204a7605ea",
+    "commit": "d25d699ca3a0dded472603408bff27209075726c",
     "branch": "main",
     "dirty": true
   },
@@ -127,11 +127,6 @@
       "sha256": "00b0649ba0009e11d31d6896c57139495b8da2ae1fb6951b107ed2bca30bac40"
     },
     {
-      "path": "figures/fig4.png",
-      "bytes": 62506,
-      "sha256": "e46162f8dad981cc3fc8c0debac44e4245064d4d39e0dab425ea3fced3f36c0b"
-    },
-    {
       "path": "figures/fig5.png",
       "bytes": 253335,
       "sha256": "e85a2efb18c8afdc03514d674db7492592794728c83133ac4b724265f0ddf484"
@@ -158,8 +153,8 @@
     },
     {
       "path": "main_replication.m",
-      "bytes": 77059,
-      "sha256": "d9dc119babfb958e3597d154cbffd1f17209ed68acfeba692689b93c61c2a074"
+      "bytes": 66744,
+      "sha256": "1c3a4fb0e1d4935a583aac2b566c6a345bc16408bd430e174bf5948d06368aac"
     },
     {
       "path": "mlock-0.6.0/+mlock/+internal/absPath.m",
