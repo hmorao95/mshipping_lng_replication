@@ -31,7 +31,9 @@ model (`rob4`).
 - `epu_monthly.csv` (**not shipped**; run `fetch_epu.py`): the US Economic
   Policy Uncertainty index, through the same API. It enters only the EPU
   robustness model (`rob4`).
-- `_fred.py`: the small FRED client the two FRED scripts share.
+- `_fred.py`: the FRED client the two FRED scripts share. It reads each
+  series as published on 2026-11-14 (FRED's real-time archive, ALFRED), so
+  later revisions do not change the files.
 - `check_raw.py`: rebuilds each stored series and reports the largest deviation.
 
 The two FRED files are not shipped because the FRED API terms bar storing or
@@ -42,14 +44,14 @@ is not endorsed or certified by the Federal Reserve Bank of St. Louis.
 
 All files cover January 2008 to December 2024 and record their download date.
 
-**Download** (from the package root; the EIA and FRED scripts use only the
-standard library and pandas):
+**Download** (from the package root; the EIA script uses only the standard
+library and pandas):
 
 ```bash
 uv run --project data/raw --group fetch python data/raw/fetch_pinksheet.py
 uv run --project data/raw python data/raw/fetch_eia_oil.py
-uv run --project data/raw python data/raw/fetch_fred.py
-uv run --project data/raw python data/raw/fetch_epu.py
+uv run --project data/raw --group fetch python data/raw/fetch_fred.py
+uv run --project data/raw --group fetch python data/raw/fetch_epu.py
 ```
 
 **Check** (run from the package root):
@@ -61,8 +63,9 @@ uv run --project data/raw python data/raw/check_raw.py
 On the author's copies (2026-11-14), `uscpi`, `usipi` and `poil` match exactly,
 and `lng_price` matches to within 0.08 log points. The remaining deviation
 reflects rounding and later revisions of the source data. FRED has since
-revised INDPRO: a download on 2026-12-06 moves `usipi` by up to 1.1 log points,
-while CPI, EPU, the EIA price and the Pink Sheet price were unchanged.
+revised INDPRO (an unpinned download moves `usipi` by up to 1.1 log points),
+so `_fred.py` pins the 2026-11-14 vintage; the pinned files equal the
+author's copies exactly.
 
 **Not rebuilt here.** The Baltic Dry Index (`bulk_price`) and global economic
 conditions (`gecon`) cannot be redistributed; see `data/restricted/README.md`. The geopolitical risk index

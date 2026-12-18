@@ -10,8 +10,9 @@ dependencies = [
 ]
 
 [dependency-groups]
-# only for fetch_pinksheet.py; the other fetch scripts use the standard library
-fetch = ["worldbank-commodities==0.8.2"]
+# for the fetch scripts: the Pink Sheet (fetch_pinksheet.py) and the FRED
+# vintages (_fred.py); fetch_eia_oil.py uses the standard library
+fetch = ["worldbank-commodities==0.8.2", "pyfred-client==0.4.1"]
 
 [tool.uv]
 package = false

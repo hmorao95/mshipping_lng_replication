@@ -92,7 +92,7 @@ fingerprints in `data/restricted/README.md`.
 | Energy transportation uncertainty (`etu`) | Morão (2025) | March 2026 |
 | US economic policy uncertainty (`epu`) | FRED USEPUINDXM | 2026-12-05 |
 | Raw files `data/raw/pinksheet_monthly.csv`, `eia_oil_monthly.csv` | Pink Sheet and EIA releases current on the download date | 2026-11-14 (recorded in each file) |
-| Raw FRED files (not shipped; `fetch_fred.py`, `fetch_epu.py`) | Current FRED vintage when you run the scripts | The author's copies: 2026-11-14 (`fred_monthly.csv`) and 2026-12-05 (`epu_monthly.csv`) |
+| Raw FRED files (not shipped; `fetch_fred.py`, `fetch_epu.py`) | FRED vintage of 2026-11-14 (ALFRED), pinned in `_fred.py` | Fetched when you run the scripts; equal to the author's copies |
 | BEAR toolbox (not shipped) | 5.2.2, tag `v5.2.2`, commit `29551e6ba54f333a3f3f51ca4518ea967fc5a0f1` | n/a |
 
 The raw files are later vintages than the workbook columns. `data/raw/check_raw.py`
