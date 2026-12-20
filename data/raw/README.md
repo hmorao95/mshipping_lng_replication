@@ -25,7 +25,9 @@ model (`rob4`).
   [worldbank-commodities](https://pypi.org/project/worldbank-commodities/)
   package, no key).
 - `eia_oil_monthly.csv`: EIA imported refiners' acquisition cost, from
-  `fetch_eia_oil.py` (EIA API v2, needs a free `EIA_API_KEY`).
+  `fetch_eia_oil.py` (uses the
+  [pyeia-client](https://pypi.org/project/pyeia-client/) package, needs a free
+  `EIA_API_KEY`).
 - `fred_monthly.csv` (**not shipped**; run `fetch_fred.py` to create it): CPI
   and industrial production, through the FRED API (needs a free `FRED_API_KEY`).
 - `epu_monthly.csv` (**not shipped**; run `fetch_epu.py`): the US Economic
@@ -44,12 +46,11 @@ is not endorsed or certified by the Federal Reserve Bank of St. Louis.
 
 All files cover January 2008 to December 2024 and record their download date.
 
-**Download** (from the package root; the EIA script uses only the standard
-library and pandas):
+**Download** (run from the package root):
 
 ```bash
 uv run --project data/raw --group fetch python data/raw/fetch_pinksheet.py
-uv run --project data/raw python data/raw/fetch_eia_oil.py
+uv run --project data/raw --group fetch python data/raw/fetch_eia_oil.py
 uv run --project data/raw --group fetch python data/raw/fetch_fred.py
 uv run --project data/raw --group fetch python data/raw/fetch_epu.py
 ```
