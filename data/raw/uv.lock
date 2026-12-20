@@ -167,7 +167,9 @@ dependencies = [
 fetch = [
     { name = "pyeia-client" },
     { name = "pyfred-client" },
+    { name = "requests" },
     { name = "worldbank-commodities" },
+    { name = "xlrd" },
 ]
 
 [package.metadata]
@@ -181,7 +183,9 @@ requires-dist = [
 fetch = [
     { name = "pyeia-client", specifier = "==0.7.1" },
     { name = "pyfred-client", specifier = "==0.4.1" },
+    { name = "requests", specifier = ">=2.32" },
     { name = "worldbank-commodities", specifier = "==0.11.1" },
+    { name = "xlrd", specifier = "==2.0.1" },
 ]
 
 [[package]]
@@ -386,4 +390,13 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/84/f0/a9da7aa6339652d9811c02172ffdb29b5f4368d7a461b54192e29d384018/wrapkit-0.5.0.tar.gz", hash = "sha256:efaddf18c9edd89d1c31c34863fbf5c45449fd2c5b54eae0e4e964f3baadb3be", size = 166626, upload-time = "2026-12-11T15:59:05.686Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5b/a6/db58cb9a3309f9d247d19b28c0a78d3b5325ac954d1a264b0b2240f1f1c2/wrapkit-0.5.0-py3-none-any.whl", hash = "sha256:94d793d4f9f0815d8a4eae23073c8cc6a0841b534f05c719a8b9df7fdb3d9fd8", size = 50923, upload-time = "2026-12-11T15:59:04.756Z" },
+]
+
+[[package]]
+name = "xlrd"
+version = "2.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a6/b3/19a2540d21dea5f908304375bd43f5ed7a4c28a370dc9122c565423e6b44/xlrd-2.0.1.tar.gz", hash = "sha256:f72f148f54442c6b056bf931dbc34f986fd0c3b0b6b5a58d013c9aef274d0c88", size = 100259, upload-time = "2020-12-11T10:14:22.201Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a6/0c/c2a72d51fe56e08a08acc85d13013558a2d793028ae7385448a6ccdfae64/xlrd-2.0.1-py2.py3-none-any.whl", hash = "sha256:6a33ee89877bd9abc1158129f6e94be74e2679636b8a205b43b85206c3f0bbdd", size = 96531, upload-time = "2020-12-11T10:14:20.877Z" },
 ]

@@ -65,7 +65,7 @@ transformed series stored in the workbook (for example 100 × log, CPI-deflated)
 | Real oil price: imported refiners' acquisition cost (`poil`); cooling-degree days (`cdd`) | US Energy Information Administration | [Public domain](https://www.eia.gov/about/copyrights_reuse.php); [API terms](https://www.eia.gov/opendata/terms-of-service.php) | Any | Yes, with key and throttling | Yes | Yes, not presented as EIA's | Yes (`data/raw/eia_oil_monthly.csv`, stored columns) |
 | US CPI (`uscpi`) | US Bureau of Labor Statistics (CPIAUCSL) | [Public domain](https://www.bls.gov/opub/copyright-information.htm) | Any | Via FRED API (see below) | Yes | Yes | Stored column; raw file via `fetch_fred.py` |
 | US industrial production (`usipi`) | Federal Reserve Board (INDPRO) | [Public domain](https://www.federalreserve.gov/disclaimer.htm) | Any | Via FRED API | Yes | Yes | Stored column; raw file via `fetch_fred.py` |
-| Geopolitical risk, historical (`gprh`) | Caldara and Iacoviello (2022) | [CC BY 4.0](https://www.matteoiacoviello.com/gpr.htm) | Any, with attribution | Not stated | Yes | Yes | Yes (stored column) |
+| Geopolitical risk, historical (`gprh`) | Caldara and Iacoviello (2022) | [CC BY 4.0](https://www.matteoiacoviello.com/gpr.htm) | Any, with attribution | Not stated | Yes | Yes | Yes (`data/raw/gpr_monthly.csv`, stored column) |
 | Economic policy uncertainty, US (`epu`) | Baker, Bloom and Davis (2016) | [CC BY 4.0](https://www.policyuncertainty.com) | Any, with attribution | Not stated | Yes | Yes | Stored column; raw file via `fetch_epu.py` |
 | Energy transportation uncertainty (`etu`) | Morão (2025), hosted at [policyuncertainty.com](https://www.policyuncertainty.com) | CC BY 4.0 | Any, with attribution | Not stated | Yes | Yes | Yes (stored column) |
 | Linear trend (`trend`) | Author | CC BY 4.0 | Any | n/a | Yes | Yes | Yes |
@@ -92,6 +92,7 @@ fingerprints in `data/restricted/README.md`.
 | Energy transportation uncertainty (`etu`) | Morão (2025) | March 2026 |
 | US economic policy uncertainty (`epu`) | FRED USEPUINDXM | 2026-12-05 |
 | Raw files `data/raw/pinksheet_monthly.csv`, `eia_oil_monthly.csv` | Pink Sheet and EIA releases current on the download date | 2026-11-14 (recorded in each file) |
+| Raw file `data/raw/gpr_monthly.csv` | Caldara–Iacoviello `data_gpr_export.xls`; equal to the March 2026 release for 2008–2024 | 2026-12-18 (recorded in the file) |
 | Raw FRED files (not shipped; `fetch_fred.py`, `fetch_epu.py`) | FRED vintage of 2026-11-14 (ALFRED), pinned in `_fred.py` | Fetched when you run the scripts; equal to the author's copies |
 | BEAR toolbox (not shipped) | 5.2.2, tag `v5.2.2`, commit `29551e6ba54f333a3f3f51ca4518ea967fc5a0f1` | n/a |
 

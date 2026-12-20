@@ -12,11 +12,12 @@ rebuilds the stored series from them.
 | `uscpi` | CPI, all urban consumers, SA, 1982–84 = 100 (CPIAUCSL) | FRED | 100 × log(index) |
 | `usipi` | Industrial production, SA, 2017 = 100 (INDPRO) | FRED | 100 × log(index) |
 | `epu` | Economic Policy Uncertainty Index for the United States (USEPUINDXM) | FRED (Baker, Bloom and Davis) | 100 × log(index) |
+| `gprh` | Historical geopolitical risk index (GPRH), 1900–2019 = 100 | Caldara and Iacoviello (2022) | 100 × log(index) |
 
 The constant (100 × log of 1,000) comes from the units the workbook uses. It
 is absorbed by the VAR constant and does not affect any result. The VAR uses
-`lng_price`, `poil`, `uscpi` and `usipi`; `epu` enters only the EPU robustness
-model (`rob4`).
+`lng_price`, `poil`, `uscpi` and `usipi`, with `gprh` as an exogenous variable;
+`epu` enters only the EPU robustness model (`rob4`).
 
 **Files**
 
@@ -33,6 +34,8 @@ model (`rob4`).
 - `epu_monthly.csv` (**not shipped**; run `fetch_epu.py`): the US Economic
   Policy Uncertainty index, through the same API. It enters only the EPU
   robustness model (`rob4`).
+- `gpr_monthly.csv`: the historical geopolitical risk index, from
+  `fetch_gpr.py` (the authors' `data_gpr_export.xls`, no key; CC BY 4.0).
 - `_fred.py`: the FRED client the two FRED scripts share. It reads each
   series as published on 2026-11-14 (FRED's real-time archive, ALFRED), so
   later revisions do not change the files.
@@ -53,6 +56,7 @@ uv run --project data/raw --group fetch python data/raw/fetch_pinksheet.py
 uv run --project data/raw --group fetch python data/raw/fetch_eia_oil.py
 uv run --project data/raw --group fetch python data/raw/fetch_fred.py
 uv run --project data/raw --group fetch python data/raw/fetch_epu.py
+uv run --project data/raw --group fetch python data/raw/fetch_gpr.py
 ```
 
 **Check** (run from the package root):
@@ -61,7 +65,7 @@ uv run --project data/raw --group fetch python data/raw/fetch_epu.py
 uv run --project data/raw python data/raw/check_raw.py
 ```
 
-On the author's copies (2026-11-14), `uscpi`, `usipi` and `poil` match exactly,
+On the author's copies (2026-11-14), `uscpi`, `usipi`, `poil`, `gprh` and `epu` match exactly,
 and `lng_price` matches to within 0.08 log points. The remaining deviation
 reflects rounding and later revisions of the source data. FRED has since
 revised INDPRO (an unpinned download moves `usipi` by up to 1.1 log points),
@@ -69,9 +73,9 @@ so `_fred.py` pins the 2026-11-14 vintage; the pinned files equal the
 author's copies exactly.
 
 **Not rebuilt here.** The Baltic Dry Index (`bulk_price`) and global economic
-conditions (`gecon`) cannot be redistributed; see `data/restricted/README.md`. The geopolitical risk index
-(`gprh`; Caldara and Iacoviello), the Global Supply Chain Pressure Index
-(`gscpi`; New York Fed), the uncertainty indices (`epu`, `etu`) and cooling-degree
+conditions (`gecon`) cannot be redistributed; see `data/restricted/README.md`.
+The Global Supply Chain Pressure Index
+(`gscpi`; New York Fed), the trade policy uncertainty index (`etu`) and cooling-degree
 days (`cdd`; US EIA) come from their providers' own files; the license table in
 the package README lists their terms.
 

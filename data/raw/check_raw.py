@@ -28,7 +28,10 @@ def read(name):
 
 d = pd.read_excel(root / "data" / "data_ngas.xlsx", sheet_name="data")
 d = d[d.iloc[:, 0].notna()].set_index(d.columns[0])
-raw = read("pinksheet_monthly.csv").join(read("eia_oil_monthly.csv")).join(read("fred_monthly.csv"))
+raw = (read("pinksheet_monthly.csv").join(read("eia_oil_monthly.csv")).join(read("fred_monthly.csv"))
+       .join(read("gpr_monthly.csv")))
+if (here / "epu_monthly.csv").is_file():
+    raw = raw.join(read("epu_monthly.csv"))
 assert list(raw.index) == list(d.index), "dates differ"
 cpi = raw["cpi"] / 100
 
@@ -38,12 +41,17 @@ MAP = [
     ("usipi", "indpro", False, "endogenous"),
     ("lng_price", "lng_japan", True, "endogenous"),
     ("poil", "rac_imported", True, "endogenous"),
+    ("gprh", "gprh", False, "exogenous"),
+    ("epu", "epu", False, "endogenous in rob4"),
 ]
 print(f"{'stored':10s} {'raw series':15s} {'deflated':8s} {'constant c':>10s} {'max dev':>8s}  role")
 for col, src, real, role in MAP:
+    if src not in raw:
+        print(f"{col:10s} skipped: run data/raw/fetch_epu.py to create epu_monthly.csv")
+        continue
     y = 100 * np.log(raw[src] / (cpi if real else 1.0))
     k = d[col].astype(float) - y
     c = round(k.mean(), 2)
     print(f"{col:10s} {src:15s} {'CPI' if real else 'no':8s} {c:10.2f} {np.abs(k - c).max():8.3f}  {role}")
 print("\nNot rebuilt here: bulk_price and gecon (not redistributable; see data/restricted/README.md), "
-      "gprh (Caldara and Iacoviello), gscpi (New York Fed), etu and epu (policyuncertainty.com) and cdd (US EIA).")
+      "gscpi (New York Fed), etu (policyuncertainty.com) and cdd (US EIA).")

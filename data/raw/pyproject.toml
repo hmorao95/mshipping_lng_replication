@@ -11,8 +11,9 @@ dependencies = [
 
 [dependency-groups]
 # for the fetch scripts: the Pink Sheet (fetch_pinksheet.py), the FRED
-# vintages (_fred.py) and the EIA oil price (fetch_eia_oil.py)
-fetch = ["worldbank-commodities==0.11.1", "pyfred-client==0.4.1", "pyeia-client==0.7.1"]
+# vintages (_fred.py), the EIA oil price (fetch_eia_oil.py) and the GPR file
+# (fetch_gpr.py)
+fetch = ["worldbank-commodities==0.11.1", "pyfred-client==0.4.1", "pyeia-client==0.7.1", "requests>=2.32", "xlrd==2.0.1"]
 
 [tool.uv]
 package = false
