@@ -75,7 +75,7 @@ author's copies exactly.
 **Not rebuilt here.** The Baltic Dry Index (`bulk_price`) and global economic
 conditions (`gecon`) cannot be redistributed; see `data/restricted/README.md`.
 The Global Supply Chain Pressure Index
-(`gscpi`; New York Fed), the trade policy uncertainty index (`etu`) and cooling-degree
+(`gscpi`; New York Fed), the energy transportation uncertainty index (`etu`) and cooling-degree
 days (`cdd`; US EIA) come from their providers' own files; the license table in
 the package README lists their terms.
 

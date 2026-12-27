@@ -1,4 +1,4 @@
-# Replication package — *The effects of shipping disruptions on LNG prices*
+# Replication package — *Shipping disruptions and LNG prices: evidence from shipping surcharges*
 
 **Author:** Hugo Morão (ISEG, University of Lisbon)
 
@@ -44,9 +44,9 @@ You do **not** need to `addpath` anything or edit any path. The driver
 self-resolves its own location and wires everything up. The seed is fixed
 (`rng default`) in the driver header, before any estimation. BEAR draws in
 parallel (`parfor`), so a rerun reproduces the estimates up to Monte Carlo
-error rather than bit for bit: a test rerun of the baseline from this package
-(2026-12-05) gave an LNG response at 36 months of 15.06 [6.74, 24.01], against
-15.00 [6.74, 24.05] in the paper.
+error rather than bit for bit. For scale, the baseline LNG response at 36
+months is 8.80 [2.14, 15.54] in the paper, and its replication with 10,000 draws
+and a different seed gives a median of 8.87 (Table 11).
 
 ---
 
@@ -185,6 +185,9 @@ the code that builds it and the specifications (`settings/…`; `auxiliary/` is
 `\includegraphics` uses, so they do not follow the manuscript numbers.
 `figure_map.csv` holds the same map with the result files, inputs and notes.
 Tables 2 and 9 (sign restrictions, data sources) are typed in the paper.
+Numbers run through the appendix. In the journal's layout the appendix items
+carry a letter with the same number: Table 9 is Table A.9, Figure 6 is
+Figure A.6 and Figure 8 is Figure B.8.
 
 | Manuscript | Content | Output | Code | Specs |
 |---|---|---|---|---|

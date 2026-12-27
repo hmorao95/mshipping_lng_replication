@@ -1,4 +1,4 @@
-%% Replication files for "The effects of shipping disruptions on LNG prices"
+%% Replication files for "Shipping disruptions and LNG prices: evidence from shipping surcharges"
 
 % Hugo Morão
 % ISEG, August 2026

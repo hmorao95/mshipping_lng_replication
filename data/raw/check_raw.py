@@ -42,7 +42,7 @@ MAP = [
     ("lng_price", "lng_japan", True, "endogenous"),
     ("poil", "rac_imported", True, "endogenous"),
     ("gprh", "gprh", False, "exogenous"),
-    ("epu", "epu", False, "endogenous in rob4"),
+    ("epu", "epu", False, "exogenous in rob4"),
 ]
 print(f"{'stored':10s} {'raw series':15s} {'deflated':8s} {'constant c':>10s} {'max dev':>8s}  role")
 for col, src, real, role in MAP:
