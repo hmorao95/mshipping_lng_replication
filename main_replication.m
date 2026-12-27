@@ -86,7 +86,7 @@ end
 %   rob1  Covid excl. from IV (gscs_nocovid)   rob2  drop RU-UA war
 %   rob3  +ETU  rob4  +EPU
 %   rob5  +cooling-deg days rob6  BVAR(6)   rob7  BVAR(9)   rob8  NW prior
-%   rob9  Normal-diffuse  rob10 INW prior rob11 lambda1=2  rob12 hyperparam
+%   rob9  Normal-diffuse  rob10 INW prior rob11 lambda1=2
 %   rob13 diag. resid cov rob14 no SoC    rob15 no dummy-obs
 %   rob16 linear trend    rob17 no constant
 specs = { ...
@@ -105,7 +105,6 @@ specs = { ...
     'bear_settings_ngas_rob9'  , 'rob9'  ; ...
     'bear_settings_ngas_rob10' , 'rob10' ; ...
     'bear_settings_ngas_rob11' , 'rob11' ; ...
-    'bear_settings_ngas_rob12' , 'rob12' ; ...
     'bear_settings_ngas_rob13' , 'rob13' ; ...
     'bear_settings_ngas_rob14' , 'rob14' ; ...
     'bear_settings_ngas_rob15' , 'rob15' ; ...
@@ -143,7 +142,6 @@ data_rob8 = load(fullfile(resultsDir,'results_ngas_rob8.mat'));
 data_rob9 = load(fullfile(resultsDir,'results_ngas_rob9.mat'));
 data_rob10 = load(fullfile(resultsDir,'results_ngas_rob10.mat'));
 data_rob11 = load(fullfile(resultsDir,'results_ngas_rob11.mat'));
-data_rob12 = load(fullfile(resultsDir,'results_ngas_rob12.mat'));
 data_rob13 = load(fullfile(resultsDir,'results_ngas_rob13.mat'));
 data_rob14 = load(fullfile(resultsDir,'results_ngas_rob14.mat'));
 data_rob15 = load(fullfile(resultsDir,'results_ngas_rob15.mat'));
@@ -156,9 +154,9 @@ data_rob17 = load(fullfile(resultsDir,'results_ngas_rob17.mat'));
 % a cryptic indexing error hundreds of lines below.
 allData = {data_proxy,data_chol,data_chol2,data_2014,data_rob1,data_rob2,data_rob3,data_rob4, ...
     data_rob5,data_rob6,data_rob7,data_rob8,data_rob9,data_rob10,data_rob11, ...
-    data_rob12,data_rob13,data_rob14,data_rob15,data_rob16,data_rob17};
+    data_rob13,data_rob14,data_rob15,data_rob16,data_rob17};
 allNames = {'proxy','chol','chol2','2014','rob1','rob2','rob3','rob4','rob5','rob6','rob7', ...
-    'rob8','rob9','rob10','rob11','rob12','rob13','rob14','rob15','rob16','rob17'};
+    'rob8','rob9','rob10','rob11','rob13','rob14','rob15','rob16','rob17'};
 refH = data_proxy.IRFperiods;
 for k = 1:numel(allData)
     assert(isfield(allData{k},'IRFperiods') && allData{k}.IRFperiods == refH, ...
@@ -201,7 +199,6 @@ irf_estimates_rob8 = data_rob8.irf_estimates;
 irf_estimates_rob9 = data_rob9.irf_estimates;
 irf_estimates_rob10 = data_rob10.irf_estimates;
 irf_estimates_rob11 = data_rob11.irf_estimates;
-irf_estimates_rob12 = data_rob12.irf_estimates;
 irf_estimates_rob13 = data_rob13.irf_estimates;
 irf_estimates_rob14 = data_rob14.irf_estimates;
 irf_estimates_rob15 = data_rob15.irf_estimates;
@@ -321,11 +318,11 @@ fprintf('Wrote FEVD table: %s\n', fevdFile);
 % (Cholesky) spec orders the surcharge first, so its LNG response is row 5 and
 % is normalized by GSCPI (variable 2). Regenerated on every run.
 robTags = {'proxy','chol','rob1','rob2','2014','rob3','rob4','rob5','rob6', ...
-    'rob7','rob8','rob9','rob10','rob11','rob12','rob13','rob14','rob15','rob16','rob17'};
+    'rob7','rob8','rob9','rob10','rob11','rob13','rob14','rob15','rob16','rob17'};
 robE = {irf_estimates, irf_estimates_chol, irf_estimates_rob1, irf_estimates_rob2, ...
     irf_estimates_2014, irf_estimates_rob3, irf_estimates_rob4, irf_estimates_rob5, ...
     irf_estimates_rob6, irf_estimates_rob7, irf_estimates_rob8, irf_estimates_rob9, ...
-    irf_estimates_rob10, irf_estimates_rob11, irf_estimates_rob12, irf_estimates_rob13, ...
+    irf_estimates_rob10, irf_estimates_rob11, irf_estimates_rob13, ...
     irf_estimates_rob14, irf_estimates_rob15, irf_estimates_rob16, irf_estimates_rob17};
 robVal = containers.Map('KeyType','char','ValueType','double');
 for ii = 1:numel(robTags)
@@ -353,7 +350,6 @@ robBody = { ...
  'row','Normal-Diffuse prior','rob9'; ...
  'row','Independent Normal-Wishart prior','rob10'; ...
  'row','$\lambda_1=2$, $\lambda_2=1$','rob11'; ...
- 'row','Hyperparameters optimized by grid search','rob12'; ...
  'row','Diagonal residual covariance matrix','rob13'; ...
  'row','No sum-of-coefficients prior','rob14'; ...
  'cat','Deterministic components',''; ...
@@ -392,7 +388,7 @@ fprintf(fid,['\\item[a] The Covid-exclusion and sample-truncation checks are est
     '(Figure~\\ref{fig:rob_sample}). The Covid check purges the Covid-related surcharges from the ' ...
     'instrument $z_t$ rather than adding a Covid dummy.\n']);
 fprintf(fid,['\\item[b] Re-estimates the model over February 2014 to December 2024, the window ' ...
-    'over which the surcharge series $z_t$ is non-zero, discussed in the sample-period footnote ' ...
+    'over which the surcharge series $z_t$ is available, discussed in the sample-period footnote ' ...
     'in Section~\\ref{sec:methodology} (Figure~\\ref{fig:rob_2014start}).\n']);
 fprintf(fid,'\\end{tablenotes}\n\\end{threeparttable}\n\\label{tab:rob_summary}\n\\end{table}\n');
 fclose(fid);
@@ -405,9 +401,9 @@ fprintf('Wrote robustness summary table: %s\n', robFile);
 evDates  = {'2015m9','2019m8','2020m3','2020m12','2021m3','2021m8','2022m4','2022m12','2023m6','2024m1'};
 evPretty = {'September 2015','August 2019','March 2020','December 2020','March 2021', ...
     'August 2021','April 2022','December 2022','June 2023','January 2024'};
-evLabels = {'Yemen civil war','Strait of Hormuz attacks and Aden congestion','Covid-19 pandemic onset', ...
-    'Port congestion and equipment failures','Colombo transshipment breakdown','China port lockdowns', ...
-    'Black Sea blockade','Port Houston diversion and Los Angeles labor dispute','El Ni\~{n}o (Panama Canal drought)', ...
+evLabels = {'Hodeidah port closure (Yemen) and Shuwaikh crane failure (Kuwait)','Strait of Hormuz attacks and Aden congestion','Covid-19 congestion at Philippine ports', ...
+    'UK and Los Angeles port congestion and Bab el-Mandeb tension','Colombo transshipment congestion','Meishan terminal closure (China) and Suez Canal surcharge', ...
+    'Black Sea war risk and Le Havre congestion','Port Houston and Los Angeles port congestion','El Ni\~{n}o (Panama Canal drought)', ...
     'Red Sea attacks (Bab el-Mandeb)'};
 idxC = readcell(fullfile(dataDir,'price_surcharges_index.xlsx'),'Sheet','index');
 idxDate = string(idxC(2:end,1));
@@ -416,7 +412,7 @@ fid = fopen(evFile,'w');
 fprintf(fid,'%% Auto-generated by main_replication.m -- do not edit by hand.\n');
 fprintf(fid,'\\begin{table}[htbp]\n\\centering\n\\begin{threeparttable}\n');
 fprintf(fid,'\\caption{Major disruption events in the surcharge series}\n\\label{tab:events}\n');
-fprintf(fid,'\\begin{tabular}{llr}\n\\toprule \\midrule\n');
+fprintf(fid,'\\begin{tabular}{lp{8.6cm}r}\n\\toprule \\midrule\n');
 fprintf(fid,'Date & Event & Surcharge (USD/FEU) \\\\\n\\midrule\n');
 for ii = 1:numel(evDates)
     k = find(idxDate == evDates{ii}, 1);
@@ -434,9 +430,10 @@ fprintf(fid,['\\item \\textit{Notes}: Major supply-side disruption events in the
     'price-surcharge series of \\citet{Bini2025}, constructed from surcharge announcements by ' ...
     'MSC, Maersk, and CMA CGM, with the associated monthly surcharge in USD per forty-foot ' ...
     'equivalent unit dry container. The series is non-zero in 46 months over February 2014 ' ...
-    'to December 2024 (Appendix Table~\\ref{tab:events_full}); those listed are the events documented in the source data and in ' ...
-    'Section~\\ref{sec:background}. When multiple carriers impose surcharges within the same ' ...
-    'calendar month, the reported value is the sum across all overlapping announcements.\n']);
+    'to December 2024 (Appendix Table~\\ref{tab:events_full}); those listed are a selection of large or ' ...
+    'chokepoint-related months. When several events carry a surcharge in the same ' ...
+    'calendar month, the reported value is the sum across the events of that month. March 2020 is not in the current ' ...
+    'release of the source (Appendix Table~\\ref{tab:events_full}).\n']);
 fprintf(fid,'\\end{tablenotes}\n\\end{threeparttable}\n\\end{table}\n');
 fclose(fid);
 fprintf('Wrote events table: %s\n', evFile);
@@ -1222,69 +1219,6 @@ for index = 1:7
 
 end
 
-%% fig16: ROBUSTNESS 12 - hyperparameters by grid search
-f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
-
-for index = 1:7
-   subplot(2,4,index)
-   hold on
-   grid on
-   box on
- % extract data from irf_estimates
-   data_extract = irf_estimates{index,1};
-   data_extract_rob12 = irf_estimates_rob12{index,1};
- % extract reference for normalization
-   ref_value = irf_estimates{1,1}(2,1);
-   ref_value_rob12 = irf_estimates_rob12{1,1}(2,1);
- % normalize values
-   shock_size = 1;
-   norm_data_extract = shock_size*data_extract./ref_value;
-   norm_data_extract_rob12 = shock_size*data_extract_rob12./ref_value_rob12;
- % create x vector
-   x_vect = 1:data_rob12.IRFperiods;
- % plot mean value
-   p = plot(x_vect,norm_data_extract(2,:),'k-','LineWidth',2);
-   p = plot(x_vect,norm_data_extract_rob12(2,:),'g-','LineWidth',2);
-   title(varNames_paper{index});
-
- % plot upper/lower area
-   px = [x_vect'; flipud(x_vect')]; % make closed patch
-   py = [norm_data_extract(3,:)'; flipud(norm_data_extract(1,:)')];
-   patch(px,py,1,'FaceColor',[0 0.5 1.0],'EdgeColor','none','facealpha',.4);
-
-   p = plot(x_vect,norm_data_extract_rob12(1,:),'g--','LineWidth',1);
-   p = plot(x_vect,norm_data_extract_rob12(3,:),'g--','LineWidth',1);
-                
- % define xlims
-   xlim([min(x_vect) max(x_vect)])
-
- % plot line y==0
-   pylims=get(gca,'ylim');
-   if~ismember(0,pylims)&&~(pylims(1)>0||pylims(2)<0)
-    l1=line(get(gca,'xlim'),[0 0],'Color','k','LineStyle','--','HandleVisibility','off');
-    uistack(l1,'bottom');
-   end 
-
-   switch index
-       case {6}
-         leg = legend('Main','Hyper','Location','best');
-         set(leg,'Interpreter','latex');
-       otherwise
-           % no xlabel
-   end
-
- % xlabel
-   switch index
-    case 1
-        tl = ylabel('Std');
-        set(tl, 'Interpreter', 'latex');
-    otherwise
-        tl = ylabel('\%');
-        set(tl, 'Interpreter', 'latex');
-   end
-
-end
-
 %% fig17: ROBUSTNESS 13 - diagonal residual covariance (Minnesota prior 12)
 f(length(f)+1) = figure('Position',[100 100 1000 600],'PaperPositionMode','Auto','DefaultAxesFontSize',13);
 
@@ -1733,7 +1667,7 @@ end
 % source https://github.com/ojwoodford/export_fig
 % File names are the ones the paper's \includegraphics uses; the manuscript
 % figure numbers are listed in figure_map.csv and the README.
-figNames = [{'fig2','fig3','fig5'}, arrayfun(@(k) sprintf('fig%d',k), 6:23, 'UniformOutput', false)];
+figNames = [{'fig2','fig3','fig5'}, arrayfun(@(k) sprintf('fig%d',k), [6:15 17:23], 'UniformOutput', false)];
 assert(numel(f) == numel(figNames), 'Built %d figures, expected %d.', numel(f), numel(figNames));
 disp('Export figure to png');
 if ~isfolder(figDir)
@@ -1741,10 +1675,10 @@ if ~isfolder(figDir)
 end
 
 for ind = 1:length(f)
-    figure(f(ind))   % select by handle, not position: in replication_mode=true
-                     % BEAR opens its own diagnostic figures during estimation,
-                     % so figure(ind) would export the wrong plot.
-    export_fig(fullfile(figDir, [figNames{ind} '.png']), '-transparent', '-r300');
+    % Export by handle, not the current figure: BEAR opens its own figures
+    % during estimation, and on a busy machine the current figure can lag
+    % behind figure(...), which would save the wrong plot under this name.
+    export_fig(f(ind), fullfile(figDir, [figNames{ind} '.png']), '-transparent', '-r300');
 end
 
 %% Integrity lock (mlock).

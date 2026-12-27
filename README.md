@@ -31,7 +31,7 @@ print a restricted series (listed in `data/restricted/README.md`).
 2. Install BEAR 5.2.2 in `toolboxes/BEAR-toolbox` (see `toolboxes/README.md`).
 3. Fill the licensed series (see `data/restricted/README.md`).
 4. Open **`main_replication.m`**, set `replication_mode = true` and run it. It
-   re-estimates the 21 BVARs (hours), writes the figures to `figures/` and
+   re-estimates the 20 BVARs (hours), writes the figures to `figures/` and
    Tables 1, 3, 4 and 6 to `tables/`, including Figure 6 (`fig2.png`) and
    Table 1, which are not shipped.
 5. Later runs can use `replication_mode = false`, which reloads the estimates
@@ -148,7 +148,7 @@ mshipping_lng_replication/
 ├── data/                    # data_ngas.xlsx (licensed columns not included)
 │   ├── raw/                 # raw prices behind the 100 x log series, fetch scripts, check
 │   └── restricted/          # how to obtain and fill the licensed series
-├── settings/                # 21 BEAR specs, the single source of truth
+├── settings/                # 20 BEAR specs, the single source of truth
 │   └── auxiliary/           # specs for Tables 7, 8 and 11 (sign-only draws, 10,000-draw rerun)
 ├── results/                 # BEAR estimation summaries (.txt); .mat files are written here
 ├── figures/                 # final outputs, under the names the paper uses (see the map)
@@ -192,35 +192,34 @@ Figure A.6 and Figure 8 is Figure B.8.
 | Manuscript | Content | Output | Code | Specs |
 |---|---|---|---|---|
 | Table 1 (**not shipped**) | Major disruption events in the surcharge series | `tables/table_events.tex` | `main_replication.m:401` | — |
-| Figure 3 | Impulse responses to the shipping disruption shock | `figures/fig3.png` | `main_replication.m:482` | `proxy` |
+| Figure 3 | Impulse responses to the shipping disruption shock | `figures/fig3.png` | `main_replication.m:479` | `proxy` |
 | Table 3 | Forecast error variance decomposition | `tables/table_fevd.tex` | `main_replication.m:246` | `proxy` |
 | Table 4 | Shipping disruption shock: contribution to the 2020-2022 price surge | `tables/table_hd.tex` | `main_replication.m:444` | `proxy` |
 | Table 5 (**not shipped**) and Figure 4 | Event-level historical decomposition of the LNG price | `tables/table_hd_events.tex`, `figures/fig_hd_events.pdf` | `hd_events.m`, `table_hd_events.m` | `proxy` |
 | Table 6 | Robustness summary: LNG price response at h = 36 | `tables/table_rob_summary.tex` | `main_replication.m:317` | all specs |
 | Table 7 | What the instrument adds: pandemic events and the pre-war sample | `tables/table_joint.tex` | `table_joint.m` | `auxiliary/prewarsign`, `auxiliary/proxysign` |
 | Table 8 and Figure 5 | US consumer prices across specifications | `tables/table_cpi_specs.tex`, `figures/fig_cpi_specs.pdf` | `table_cpi_specs.m` | `proxy`, `rob1`, `rob2`, `auxiliary/prewarsign`, `auxiliary/proxysign` |
-| Figure 6 (**not shipped**) | The data series in the baseline model | `figures/fig2.png` | `main_replication.m:214` | `proxy` |
+| Figure 6 (**not shipped**) | The data series in the baseline model | `figures/fig2.png` | `main_replication.m:211` | `proxy` |
 | Table 10 (**not in this package**) | The surcharge instrument, month by month | `tables/table_events_full.tex` | — | — |
 | Table 11 and Figure 7 | Posterior simulation diagnostics | `tables/table_convergence.tex`, `figures/fig_convergence.pdf` | `table_convergence.m` | `proxy`, `auxiliary/proxy10k` |
-| Figure 8 | Impulse responses: identification strategy comparison | `figures/fig5.png` | `main_replication.m:529` | `proxy`, `chol` |
-| Figure 9 | Covid-related surcharges purged from the instrument and pre-2022 sample | `figures/fig6.png` | `main_replication.m:593` | `rob1`, `rob2` |
-| Figure 10 | Re-estimated over February 2014 to December 2024 | `figures/fig22.png` | `main_replication.m:1597` | `2014` |
-| Figure 11 | Alternative variable ordering (standard vs reordered Cholesky) | `figures/fig23.png` | `main_replication.m:1661` | `chol`, `chol2` |
-| Figure 12 | Model including ETU index as exogenous variable | `figures/fig7.png` | `main_replication.m:660` | `rob3` |
-| Figure 13 | Model including EPU index as exogenous variable | `figures/fig8.png` | `main_replication.m:723` | `rob4` |
-| Figure 14 | Model including cooling-degree days as exogenous variable | `figures/fig9.png` | `main_replication.m:786` | `rob5` |
-| Figure 15 | Results from a BVAR(6) | `figures/fig10.png` | `main_replication.m:849` | `rob6` |
-| Figure 16 | Results from a BVAR(9) | `figures/fig11.png` | `main_replication.m:911` | `rob7` |
-| Figure 17 | BVAR with Normal-Wishart prior | `figures/fig12.png` | `main_replication.m:974` | `rob8` |
-| Figure 18 | BVAR with Normal-Diffuse prior | `figures/fig13.png` | `main_replication.m:1036` | `rob9` |
-| Figure 19 | BVAR with Independent Normal-Wishart prior | `figures/fig14.png` | `main_replication.m:1098` | `rob10` |
-| Figure 20 | BVAR with lambda1=2 and lambda2=1 | `figures/fig15.png` | `main_replication.m:1163` | `rob11` |
-| Figure 21 | BVAR with hyperparameters optimized by grid search | `figures/fig16.png` | `main_replication.m:1225` | `rob12` |
-| Figure 22 | BVAR with the residual covariance fixed at its diagonal | `figures/fig17.png` | `main_replication.m:1288` | `rob13` |
-| Figure 23 | BVAR without sum-of-coefficients prior | `figures/fig18.png` | `main_replication.m:1351` | `rob14` |
-| Figure 24 | BVAR without dummy initial observation prior | `figures/fig19.png` | `main_replication.m:1413` | `rob15` |
-| Figure 25 | BVAR with a linear trend | `figures/fig20.png` | `main_replication.m:1475` | `rob16` |
-| Figure 26 | BVAR without a constant | `figures/fig21.png` | `main_replication.m:1536` | `rob17` |
+| Figure 8 | Impulse responses: identification strategy comparison | `figures/fig5.png` | `main_replication.m:526` | `proxy`, `chol` |
+| Figure 9 | Covid-related surcharges purged from the instrument and pre-2022 sample | `figures/fig6.png` | `main_replication.m:590` | `rob1`, `rob2` |
+| Figure 10 | Re-estimated over February 2014 to December 2024 | `figures/fig22.png` | `main_replication.m:1531` | `2014` |
+| Figure 11 | Alternative variable ordering (standard vs reordered Cholesky) | `figures/fig23.png` | `main_replication.m:1595` | `chol`, `chol2` |
+| Figure 12 | Model including ETU index as exogenous variable | `figures/fig7.png` | `main_replication.m:657` | `rob3` |
+| Figure 13 | Model including EPU index as exogenous variable | `figures/fig8.png` | `main_replication.m:720` | `rob4` |
+| Figure 14 | Model including cooling-degree days as exogenous variable | `figures/fig9.png` | `main_replication.m:783` | `rob5` |
+| Figure 15 | Results from a BVAR(6) | `figures/fig10.png` | `main_replication.m:846` | `rob6` |
+| Figure 16 | Results from a BVAR(9) | `figures/fig11.png` | `main_replication.m:908` | `rob7` |
+| Figure 17 | BVAR with Normal-Wishart prior | `figures/fig12.png` | `main_replication.m:971` | `rob8` |
+| Figure 18 | BVAR with Normal-Diffuse prior | `figures/fig13.png` | `main_replication.m:1033` | `rob9` |
+| Figure 19 | BVAR with Independent Normal-Wishart prior | `figures/fig14.png` | `main_replication.m:1095` | `rob10` |
+| Figure 20 | BVAR with lambda1=2 and lambda2=1 | `figures/fig15.png` | `main_replication.m:1160` | `rob11` |
+| Figure 21 | BVAR with the residual covariance fixed at its diagonal | `figures/fig17.png` | `main_replication.m:1222` | `rob13` |
+| Figure 22 | BVAR without sum-of-coefficients prior | `figures/fig18.png` | `main_replication.m:1285` | `rob14` |
+| Figure 23 | BVAR without dummy initial observation prior | `figures/fig19.png` | `main_replication.m:1347` | `rob15` |
+| Figure 24 | BVAR with a linear trend | `figures/fig20.png` | `main_replication.m:1409` | `rob16` |
+| Figure 25 | BVAR without a constant | `figures/fig21.png` | `main_replication.m:1470` | `rob17` |
 
 All models share one IRF horizon, and the sign-restricted models share one
 7-variable panel. The driver asserts this (the "consistency guard") right after
@@ -232,9 +231,8 @@ surcharge series first, giving them an 8-variable vector.)
 
 For rob1 the Covid robustness **purges the pandemic from the instrument**. The
 correlation instrument is `gscs_nocovid` (the surcharge series with the
-Covid-period events zeroed, in the `data_ngas.xlsx` `IV` sheet), and no Covid
-dummy is added. This re-identifies the shock so
-it cannot load on the pandemic period by construction.
+surcharges that the source classifies as Covid-related removed, in the
+`data_ngas.xlsx` `IV` sheet), and no Covid dummy is added.
 
 ### Alternative variable ordering (Figure 11)
 

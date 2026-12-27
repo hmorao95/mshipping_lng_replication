@@ -35,8 +35,8 @@ allok = report(isfile(fullfile(projectRoot,'data','data_ngas.xlsx')), ...
     'data/data_ngas.xlsx present') && allok;
 allok = report(isfile(fullfile(projectRoot,'data','price_surcharges_index.xlsx')), ...
     'data/price_surcharges_index.xlsx present (not shipped; written by data/restricted/fill_restricted.m)') && allok;
-allok = report(numel(dir(fullfile(projectRoot,'settings','bear_settings_ngas_*.m')))==21, ...
-    '21 settings specs present (settings/)') && allok;
+allok = report(numel(dir(fullfile(projectRoot,'settings','bear_settings_ngas_*.m')))==20, ...
+    '20 settings specs present (settings/)') && allok;
 % Licensed series (not shipped; see data/restricted/README.md)
 try
     check_inputs(projectRoot);
@@ -45,8 +45,8 @@ catch
     allok = report(false, 'restricted series filled (surcharges, bulk_price, gecon): see data/restricted/README.md') && allok;
 end
 % Estimates (not shipped; written by main_replication with replication_mode = true)
-report(numel(dir(fullfile(projectRoot,'results','results_ngas_*.mat')))==21, ...
-    '21 estimated result files present (results/; optional, needed for replication_mode = false)');
+report(numel(dir(fullfile(projectRoot,'results','results_ngas_*.mat')))==20, ...
+    '20 estimated result files present (results/; optional, needed for replication_mode = false)');
 
 % --- Inputs of Tables 7, 8 and 11 (optional; warn only) --------------
 %   The scripts table_joint.m, table_cpi_specs.m, table_convergence.m and hd_events.m read the

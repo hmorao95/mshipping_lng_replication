@@ -5,7 +5,7 @@
     "name": "mlock",
     "version": "0.7.1"
   },
-  "generated": "2026-12-27 15:06:33",
+  "generated": "2026-12-27 20:09:46",
   "matlab": {
     "version": "26.1.0.3346908 (R2026a) Update 5",
     "release": "2026a",
@@ -77,11 +77,6 @@
       "sha256": "e29c537773eeae5e93b1936034cf1f682e9b2f19f78b4924508d74b57c9c300b"
     },
     {
-      "path": "figures/fig16.png",
-      "bytes": 258849,
-      "sha256": "b6de3455ebe2b61cdc7e4f6d750de72ea015a0cf14e1f0bc49863e47e5d5cbd5"
-    },
-    {
       "path": "figures/fig17.png",
       "bytes": 267705,
       "sha256": "1a1eefc088ee4b1a2e629162fadd4a04c9fe3fcda2671d5b7dc772464b7ffc30"
@@ -148,8 +143,8 @@
     },
     {
       "path": "main_replication.m",
-      "bytes": 66765,
-      "sha256": "939289622bb14e2482b42fb5d67d974ce75500b78ea7634d6b7439a6952aa733"
+      "bytes": 64752,
+      "sha256": "3ddef0f796ce0e59ac3c87b3359c54c3846a68e61b98018ac18859a4a65132f9"
     },
     {
       "path": "mlock-0.7.1/+mlock/+internal/absPath.m",
@@ -220,11 +215,6 @@
       "path": "results/results_ngas_rob11.txt",
       "bytes": 62126,
       "sha256": "dd501de56491101a0bd12340cfecd89a7cabfd6602d154940da0f2a0d71da3ba"
-    },
-    {
-      "path": "results/results_ngas_rob12.txt",
-      "bytes": 62129,
-      "sha256": "71f1205ce760ae50db3b10224a35a0832c7564407e839af2e15f4753e1d2acad"
     },
     {
       "path": "results/results_ngas_rob13.txt",
@@ -327,11 +317,6 @@
       "sha256": "26a98bde9b374aff3a6dfb656ec93d59ef878245fe0975d7afb98a791ebcfe06"
     },
     {
-      "path": "settings/bear_settings_ngas_rob12.m",
-      "bytes": 5174,
-      "sha256": "126d9ff0db32819534cbfecdc9998cdc3ce0a5bd142bc1e805b00c67c4634966"
-    },
-    {
       "path": "settings/bear_settings_ngas_rob13.m",
       "bytes": 5174,
       "sha256": "d2f7f119308b6ef236883028579867467a381bc96762c89131af45de8cf32ba6"
@@ -403,8 +388,8 @@
     },
     {
       "path": "tables/table_cpi_specs.tex",
-      "bytes": 2281,
-      "sha256": "78e55216141eee143bfcf69a9f2891ede6c237454967766744cac45fc567b4f6"
+      "bytes": 2276,
+      "sha256": "5c7cde6d693a2e5382fe6189c82872685796a26e0822db5f037847c4550908cb"
     },
     {
       "path": "tables/table_fevd.tex",
@@ -423,8 +408,8 @@
     },
     {
       "path": "tables/table_rob_summary.tex",
-      "bytes": 2632,
-      "sha256": "2114c20e833c1823fdb630eb80a6f953da943d215825499b78dc5a31a389ae3b"
+      "bytes": 2525,
+      "sha256": "aafee070ebc0d0cca8b35e855b9394aac92fbab265fba9621cb0b1f89d56b1fc"
     },
     {
       "path": "toolboxes/export_fig/copyfig.m",
